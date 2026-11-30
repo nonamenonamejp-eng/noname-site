@@ -426,3 +426,7 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 @media (min-width:761px){
   .page-big.big-management .ln:nth-child(2){text-align:left;margin-left:2.268em!important;margin-right:0!important}
 }
+
+/* 実質削減額「500,000円」：欄の幅に必ず収める（円が見切れない） */
+.page-price .sim{container-type:inline-size}
+.page-price .sim-big{font-size:min(132px,calc(100cqw / 4.95))}
