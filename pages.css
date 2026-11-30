@@ -1,0 +1,273 @@
+/* 01〜05 下層ページ共通（プレビュー用・新規）
+ * TOP（top.css）は変更しない。写真はグレーの仮枠で、後から img を差し替える。 */
+
+.page-main{padding:var(--s7) var(--gutter) var(--s5);min-height:70vh}
+.page-big{margin:0 0 var(--s3);font-family:var(--font-big);font-weight:900;text-transform:uppercase;font-size:clamp(24px,min(8.6vw,(100vw - 2 * var(--gutter)) / 7.9),132px);line-height:.95;letter-spacing:0;white-space:nowrap}
+.page-lead{margin:0;font-family:var(--font-jp);font-weight:400;font-size:clamp(22px,3vw,36px);line-height:1.6;letter-spacing:.08em}
+.page-body{max-width:34em;margin:var(--s3) 0 0}
+.page-body p{font-family:var(--font-jp);font-weight:400;font-size:15px;line-height:2.1;letter-spacing:.06em;margin:0 0 var(--s2)}
+.points{list-style:none;margin:var(--s4) 0 0;padding:0;border-top:var(--c-rule-thin) solid var(--c-ink);max-width:34em}
+.points li{border-bottom:var(--c-rule-thin) solid var(--c-ink);padding:var(--s2) 0;font-family:var(--font-jp);font-weight:400;font-size:clamp(15px,1.6vw,18px);letter-spacing:.08em;line-height:1.6}
+.points li::before{content:"";display:inline-block;width:12px;height:1px;background:var(--c-ink);vertical-align:middle;margin-right:var(--s2)}
+.page-cta{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:var(--s2) var(--s3);border:1px solid var(--c-ink);text-decoration:none;font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-ink);background:var(--c-paper);transition:background .4s var(--ease),color .4s var(--ease)}
+.page-cta:hover{background:var(--c-ink);color:var(--c-paper)}
+.page-back{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s3);text-decoration:none;font-family:var(--font-small);font-size:12px;letter-spacing:.12em}
+.page-back:hover{color:var(--c-grey)}
+.page-back .arrow,.page-cta .arrow{width:.9em;height:.9em}
+
+/* 写真の重ね構成（正方形の枠内で % 指定。はみ出しは overflow:hidden で防止） */
+.comp{position:relative;width:100%;max-width:760px;aspect-ratio:1/1;margin:var(--s5) 0 0;overflow:hidden}
+.shot{position:absolute;margin:0;box-sizing:border-box;aspect-ratio:1/1;background:transparent;overflow:hidden;border-radius:0;box-shadow:none}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.shot.front{border:var(--c-rule-thin) solid var(--c-paper)}
+.comp-note{margin:var(--s2) 0 0;font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:#767676}
+
+/* 01 CONCEPT：中央の大きなメイン、左下と右上に小さな写真を非対称に */
+.comp-01 .m{left:16%;top:12%;width:66%}
+.comp-01 .s1{left:2%;top:74%;width:26%}
+.comp-01 .s2{left:72%;top:2%;width:24%}
+/* 02 PRODUCE：左に大きなメイン、右へ段階的に小さく */
+.comp-02 .m{left:0;top:12%;width:58%}
+.comp-02 .s1{left:50%;top:30%;width:36%}
+.comp-02 .s2{left:74%;top:62%;width:20%}
+/* 03 DESIGN：右に大きなメイン、左に大小のサブを非対称に */
+.comp-03 .m{left:40%;top:10%;width:60%}
+.comp-03 .s1{left:6%;top:28%;width:36%}
+.comp-03 .s2{left:12%;top:66%;width:22%}
+/* 04 MANAGEMENT：3枚を高さの異なる階段状に */
+.comp-04 .m{left:0;top:0;width:46%}
+.comp-04 .s1{left:30%;top:34%;width:38%}
+.comp-04 .s2{left:60%;top:62%;width:30%}
+/* 05 PROFILE：メインを大きく、サブを右下に。落ち着いた配置 */
+.comp-05 .m{left:0;top:0;width:70%}
+.comp-05 .s1{left:56%;top:52%;width:36%}
+
+/* 登場アニメーション（ページごとに変える。JSが動いた時だけ隠す） */
+.js .comp-01 .shot{opacity:0;transform:translateY(18px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.js .comp-01.is-in .shot{opacity:1;transform:none}
+.js .comp-01.is-in .s1{transition-delay:.25s}
+.js .comp-01.is-in .s2{transition-delay:.45s}
+
+.js .comp-02 .m{opacity:0;transform:translateX(-8%);transition:opacity 1.2s var(--ease),transform 1.4s var(--ease)}
+.js .comp-02 .s1,.js .comp-02 .s2{opacity:0;transform:translateX(14%);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.js .comp-02.is-in .m{opacity:1;transform:none}
+.js .comp-02.is-in .s1{opacity:1;transform:none;transition-delay:.35s}
+.js .comp-02.is-in .s2{opacity:1;transform:none;transition-delay:.6s}
+
+.js .comp-03 .m{clip-path:inset(0 100% 0 0);transition:clip-path 1.4s var(--ease)}
+.js .comp-03 .s1,.js .comp-03 .s2{clip-path:inset(100% 0 0 0);transition:clip-path 1s var(--ease)}
+.js .comp-03.is-in .m{clip-path:inset(0 0 0 0)}
+.js .comp-03.is-in .s1{clip-path:inset(0 0 0 0);transition-delay:.4s}
+.js .comp-03.is-in .s2{clip-path:inset(0 0 0 0);transition-delay:.7s}
+
+.js .comp-04 .shot{opacity:0;transform:translateY(28%);transition:opacity .9s var(--ease),transform 1s var(--ease)}
+.js .comp-04.is-in .shot{opacity:1;transform:none}
+.js .comp-04.is-in .s1{transition-delay:.3s}
+.js .comp-04.is-in .s2{transition-delay:.6s}
+
+.js .comp-05 .shot{opacity:0;transition:opacity 1.8s var(--ease)}
+.js .comp-05.is-in .m{opacity:1;transition-delay:0s}
+.js .comp-05.is-in .s1{opacity:1;transition-delay:.7s}
+
+@media (prefers-reduced-motion:reduce){
+  .js .comp .shot{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
+}
+@media (max-width:760px){
+  .page-main{padding-top:var(--s6)}
+  .page-body p{font-size:14px}
+  .comp{margin-top:var(--s4)}
+}
+
+/* 320px など極端に狭い幅で、フッターのCONTACT（英字の大見出し）がはみ出さないようにする（下層ページのみ） */
+.site-footer .foot-contact-main{font-size:min(clamp(56px,11vw,168px),calc((100vw - 2 * var(--gutter)) / 6.2))}
+
+/* ===== 指示書対応（下層5ページ 最終修正） ===== */
+.page-main{padding-bottom:var(--s4)}
+.page-head{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-items:start}
+.page-no{margin:0;font-family:var(--font-small);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.page-lead{margin-top:var(--s3)}
+.page-lead .sp{display:block}
+.page-head .comp{margin-top:0}
+.page-head .comp-note{margin-top:var(--s2)}
+@media (min-width:1025px){
+  .page-head{grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:var(--s6)}
+  .page-head .comp{max-width:520px}
+}
+
+.sec-title{margin:0 0 var(--s3);padding-top:var(--s2);border-top:var(--c-rule-thin) solid var(--c-ink);font-family:var(--font-small);font-weight:400;font-size:14px;letter-spacing:.14em;text-transform:uppercase;line-height:1.4}
+.page-sec{margin-top:var(--s6);max-width:40em}
+.page-sec p{font-family:var(--font-jp);font-weight:400;font-size:15px;line-height:2.1;letter-spacing:.06em;margin:0}
+.page-sec .lead{margin:0 0 var(--s2);font-size:clamp(18px,2vw,22px);line-height:1.6;color:var(--c-ink)}
+.page-sec .sp{height:var(--s2)}
+.item{margin:0 0 var(--s4);padding-top:var(--s2);border-top:var(--c-rule-thin) solid #d6d6d6}
+.item-no{font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-grey);margin:0 0 var(--s1)}
+.item-title{margin:0 0 var(--s2);font-family:var(--font-jp);font-weight:700;font-size:clamp(20px,2.4vw,26px);letter-spacing:.08em;line-height:1.5}
+.steps{list-style:none;margin:0 0 var(--s3);padding:0;border-top:var(--c-rule-thin) solid var(--c-ink);max-width:40em}
+.steps li{border-bottom:var(--c-rule-thin) solid var(--c-ink);padding:var(--s2) 0;font-family:var(--font-jp);font-size:clamp(15px,1.6vw,18px);letter-spacing:.06em;line-height:1.6}
+.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;max-width:40em;border-top:var(--c-rule-thin) solid var(--c-ink)}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:var(--s2) 0;border-bottom:var(--c-rule-thin) solid var(--c-ink)}
+.rows dt{font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-grey)}
+.rows dd{margin:0;font-family:var(--font-jp);font-size:15px;letter-spacing:.06em;line-height:1.8}
+@media (min-width:760px){ .rows div{grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:var(--s3)} }
+
+/* 黒背景のメインメッセージ（各ページ1つ） */
+.page-dark{background:var(--c-ink);color:var(--c-paper);margin:var(--s6) calc(-1 * var(--gutter)) 0;padding:var(--s6) var(--gutter)}
+.page-dark .sec-title{border-top-color:var(--c-paper);color:var(--c-paper)}
+.page-dark .lead,.page-dark p{font-family:var(--font-jp);font-weight:400;font-size:clamp(16px,1.8vw,20px);line-height:2;letter-spacing:.06em;margin:0;max-width:40em}
+.page-dark .lead{font-size:clamp(22px,3vw,36px);line-height:1.5;margin-bottom:var(--s3)}
+.page-dark .sp{height:var(--s2)}
+
+/* 重要文（太字）。黒背景では白太字 */
+.key{font-weight:700;color:var(--c-ink)}
+.page-dark .key{color:var(--c-paper)}
+.key.draw{position:relative;display:inline-block;padding-bottom:.25em}
+.key.draw::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--c-rule-thin);background:currentColor;transform:scaleX(0);transform-origin:left center}
+.js .key.draw.is-in::after{transform:scaleX(1);transition:transform 1.6s var(--ease) .4s}
+@media (prefers-reduced-motion:reduce){ .js .key.draw::after{transform:scaleX(1)!important;transition:none!important} }
+
+/* スクロール初回の色変化（グレー → 本文色）と緩やかな浮上 */
+.js .page-sec [data-reveal],.js .page-head [data-reveal]{color:#b3b3b3;transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),color 1.4s var(--ease)}
+.js .page-sec [data-reveal].is-in,.js .page-head [data-reveal].is-in{color:#555}
+.js .page-sec .key,.js .page-sec .item-title,.js .page-sec .lead{color:var(--c-ink)}
+.js .page-dark [data-reveal]{color:#6f6f6f;transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),color 1.4s var(--ease)}
+.js .page-dark [data-reveal].is-in{color:#d9d9d9}
+.js .page-dark .key{color:var(--c-paper)}
+.js .page-dark .lead[data-reveal].is-in{color:var(--c-paper)}
+
+.page-cta{margin-top:var(--s5)}
+.page-cta .arrow,.page-back .arrow{width:.48em;height:.48em;margin-left:.2em;vertical-align:.28em}
+.page-back{margin-top:var(--s3)}
+@media (prefers-reduced-motion:reduce){ .js .page-sec [data-reveal],.js .page-dark [data-reveal],.js .page-head [data-reveal]{color:inherit!important;transition:none!important} }
+.page-sec-wide{max-width:none}
+.item-list{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--s4)}
+@media (min-width:1025px){ .item-list{grid-template-columns:repeat(3,minmax(0,1fr))} .item-list .item{margin-bottom:0} }
+.page-dark .sec-title{font-family:var(--font-jp);font-weight:400;font-size:clamp(22px,3vw,36px);letter-spacing:.08em;text-transform:none;line-height:1.5;padding-top:var(--s2);margin-bottom:var(--s3)}
+
+/* ===== 追加修正（改行・2列・可読性・斜体禁止） ===== */
+/* 英字大見出し：指定の改行を維持（行ごとに折り返さない） */
+.page-big .ln{display:block;white-space:nowrap}
+.page-big{white-space:normal}
+@media (min-width:1025px){ .page-head{grid-template-columns:minmax(0,1fr) minmax(0,440px)} .page-head .comp{max-width:440px} }
+/* 4項目は PC で 2列×2段 */
+@media (min-width:1025px){ .item-list.cols2{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* 詳細本文の可読性（本文は濃いグレー、サービス名・見出しは黒・太字） */
+.page-sec p{font-size:16px;line-height:2;color:#333}
+.page-sec .lead{color:var(--c-ink)}
+.item-no{color:var(--c-ink);font-weight:700;font-size:13px;letter-spacing:.1em}
+.item-title{color:var(--c-ink)}
+.js .page-sec [data-reveal].is-in{color:#333}
+.js .page-sec .item-no[data-reveal].is-in{color:var(--c-ink)}
+/* 黒背景の本文と見出し（白基本） */
+.page-dark .sec-title,.js .page-dark .sec-title{color:var(--c-paper)}
+.js .page-dark [data-reveal].is-in{color:#f2f2f2}
+.js .page-dark .lead[data-reveal].is-in{color:var(--c-paper)}
+/* 斜体は全ページで禁止 */
+*,*::before,*::after{font-style:normal!important}
+em,i,cite,dfn,var,address{font-style:normal!important}
+/* 英字大見出しは全幅の行（指定の改行を保つ）。写真と本文はその下の2列 */
+.page-titleblock{margin:0 0 var(--s4)}
+.page-titleblock .page-big{margin:var(--s2) 0 0}
+.page-head{margin-top:0}
+.page-lead{margin-top:0}
+.item-list.cols2{row-gap:var(--s4)}
+
+/* ===== ファーストビューを縦積みに変更（英字大見出し → 日本語 → 写真） ===== */
+.page-head{display:block}
+.page-jp{margin:var(--s3) 0 0}
+.page-visual{margin-top:var(--s4)}
+.page-visual .comp{max-width:none;width:100%;margin-top:0}
+@media (min-width:1025px){
+  .page-visual{max-width:920px}
+  .page-visual .comp{max-width:920px}
+}
+.page-visual .comp-note{margin-top:var(--s2)}
+.page-lead{font-size:clamp(22px,3vw,36px)}
+
+/* ===== SP調整：英字大見出しを画面幅いっぱいに／写真と CONCEPT IMAGE の間隔を詰める ===== */
+@media (max-width:760px){
+  .page-big{font-size:min(calc((100vw - 2 * var(--gutter)) / var(--em)),132px)}
+}
+
+/* ===== 料金案内 PRICE（料金を説明文から独立させ、数字を大きく太く） ===== */
+.page-price .price-row{display:block;border-bottom:var(--c-rule-thin) solid var(--c-ink);padding:var(--s3) 0}
+.page-price .price-k{margin:0;font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-ink);font-weight:700;line-height:1.5}
+.page-price .price-v{margin:var(--s1) 0 var(--s2);font-family:var(--font-big);font-weight:900;font-size:clamp(34px,9vw,56px);line-height:1;letter-spacing:0;color:var(--c-ink);white-space:nowrap}
+.page-price .price-d{margin:0;font-family:var(--font-jp);font-weight:400;font-size:15px;line-height:1.8;letter-spacing:.06em;color:var(--c-ink)}
+.page-price .price-d.price-sub{font-size:13px;color:#767676;margin-top:4px}
+.page-price .price-note{margin:var(--s2) 0 0;font-family:var(--font-jp);font-size:13px;line-height:1.8;color:#767676;letter-spacing:.04em}
+/* COST SIMULATION（細い角丸バーを維持） */
+.page-price .sim{margin:var(--s5) 0 var(--s4);padding-top:var(--s3)}
+.page-price .sim-title{margin:0 0 var(--s3);font-family:var(--font-small);font-size:12px;letter-spacing:.14em;line-height:1.5}
+.page-price .sim-row{margin:0 0 var(--s3)}
+.page-price .sim-k{margin:0 0 4px;font-family:var(--font-jp);font-size:14px;font-weight:400;letter-spacing:.06em;line-height:1.6;color:var(--c-ink)}
+.page-price .sim-v{margin:0 0 var(--s1);font-family:var(--font-jp);font-size:clamp(20px,3vw,26px);font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--c-ink)}
+.page-price .sim-v .num{font-family:var(--font-big);font-weight:900;letter-spacing:0}
+.page-price .bar-track{display:flex;width:100%;height:9px;border-radius:5px;overflow:hidden}
+.page-price .bar{height:100%;width:var(--w);border-radius:5px}
+.page-price .bar-track.split .bar:first-child{border-radius:5px 0 0 5px}
+.page-price .bar-track.split .bar:last-child{border-radius:0 5px 5px 0}
+.page-price .bar-grey{background:#bdbdbd}
+.page-price .bar-black{background:var(--c-ink)}
+.page-price .sim-result{margin:var(--s4) 0 0;padding-top:var(--s3);border-top:var(--c-rule-thin) solid var(--c-ink)}
+.page-price .sim-big{margin:0 0 var(--s2);font-family:var(--font-big);font-weight:900;font-size:clamp(44px,15vw,132px);line-height:.92;letter-spacing:0;white-space:nowrap;color:var(--c-ink)}
+.page-price .sim-big .num{font-family:var(--font-big);font-weight:900}
+.page-price .sim-fee{margin:0;font-family:var(--font-jp);font-size:16px;font-weight:400;color:#767676;letter-spacing:.04em;line-height:1.6}
+.page-price .sim-fee .num{font-family:var(--font-big);font-weight:400}
+.page-price .sim-note{margin:var(--s3) 0 0;font-family:var(--font-jp);font-size:12px;font-weight:400;line-height:1.7;color:#767676;letter-spacing:.04em}
+.page-price .sim .bar{transition:width 1.1s var(--ease)}
+.page-price .sim .r2 .bar{transition-delay:.9s}
+.page-price .sim .r3 .bar{transition-delay:1.8s}
+.js .page-price .sim:not(.is-go) .bar{width:0}
+.js .page-price .sim:not(.is-go) .sim-result,.js .page-price .sim:not(.is-go) .sim-note{opacity:0}
+.page-price .sim .sim-result,.page-price .sim .sim-note{transition:opacity .8s var(--ease) 2.6s}
+.page-price .sim .sim-note{transition-delay:2.8s}
+@media (prefers-reduced-motion:reduce){.page-price .sim .bar,.page-price .sim .sim-result,.page-price .sim .sim-note{transition:none!important}}
+
+/* ===== CONCEPT / PRODUCE：写真群を少し拡大、黒帯までの余白を詰める（SP） ===== */
+@media (max-width:760px){
+  .page-visual.tight .comp{width:calc(100% + var(--gutter));margin-left:calc(var(--gutter) * -0.5);margin-right:calc(var(--gutter) * -0.5)}
+  .page-visual.tight + .page-dark{margin-top:var(--s4)}
+}
+
+/* ===== 最終調整 ===== */
+/* 写真群から黒帯までの余白を縮小（全ページ） */
+.page-visual + .page-dark{margin-top:var(--s4)}
+/* CONCEPT IMAGE：写真群の最下端から16px */
+.page-visual .comp-note{margin-top:var(--s2)}
+/* 不自然な改行・孤立文字の抑制 */
+.page-dark,.page-sec,.page-jp,.price-row,.sim{word-break:keep-all;overflow-wrap:break-word}
+.sec-title,.page-dark .lead,.page-lead,.item-title{text-wrap:balance}
+
+/* PRICE：PCは左に料金一覧、右にCOST SIMULATION（上端を揃える） */
+.page-price .price-grid{display:block}
+.page-price .unit{font-size:.5em;font-weight:700;letter-spacing:0;margin-left:.08em}
+.page-price .sim-big .unit{font-size:.45em}
+.page-price .sim-fee .unit{font-size:.8em;font-family:var(--font-jp);font-weight:400}
+@media (min-width:1025px){
+  .page-price{max-width:none}
+  .page-price .price-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s6);align-items:start}
+  .page-price .price-row{grid-column:1}
+  .page-price .price-note{grid-column:1}
+  .page-price .sim{grid-column:2;grid-row:1 / span 4;margin:44px 0 0;padding-top:0}
+  .page-price .sim-title{margin-top:0}
+}
+
+/* PC：写真群を横に広げる（コンテンツ幅の約85%）。正方形の写真、写真群は3:2 */
+@media (min-width:1025px){
+  .page-visual{max-width:none;width:85%}
+  .page-visual .comp{max-width:none;aspect-ratio:3/2}
+  .comp-01 .m{left:22%;top:4%;width:50%}
+  .comp-01 .s1{left:0;top:63%;width:24%}
+  .comp-01 .s2{left:74%;top:2%;width:22%}
+  .comp-02 .m{left:0;top:6%;width:48%}
+  .comp-02 .s1{left:40%;top:34%;width:32%}
+  .comp-02 .s2{left:70%;top:58%;width:22%}
+  .comp-03 .m{left:46%;top:6%;width:50%}
+  .comp-03 .s1{left:4%;top:40%;width:30%}
+  .comp-03 .s2{left:10%;top:62%;width:22%}
+  .comp-04 .m{left:0;top:0;width:46%}
+  .comp-04 .s1{left:30%;top:34%;width:34%}
+  .comp-04 .s2{left:62%;top:56%;width:28%}
+  .comp-05 .m{left:0;top:0;width:56%}
+  .comp-05 .s1{left:50%;top:42%;width:36%}
+}

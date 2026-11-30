@@ -1,0 +1,135 @@
+/* 00 TOP 専用スタイル（プレビュー用）
+ * 大見出し：Arial Black 900 / 0 / 0.95
+ * 日本語見出し：400 / 0.08em（既存サイト踏襲） */
+
+/* ---------- HERO ----------
+ * FROM IDEA（左）／ TO・REALITY.（右ブロック。左端を揃える）
+ * 日本語3行は TO の左の余白に左揃え。最終行の下端を REALITY. の下端（ベースライン）に揃える。 */
+.hero{padding:var(--s4) var(--gutter) var(--s6);position:relative}
+.hero-meta{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);margin:0 0 var(--s4);font-family:var(--font-small);font-weight:400;font-size:12px;letter-spacing:.12em}
+.hero-meta .jp{font-family:var(--font-jp);font-weight:400;letter-spacing:.08em;font-size:14px}
+.hero-meta > span:last-child{text-align:right}
+
+.hero-title{
+  position:relative;margin:0;font-family:var(--font-big);font-weight:900;text-transform:uppercase;
+  font-size:clamp(44px,11vw,186px);line-height:.95;letter-spacing:0;
+}
+.hero-title .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero-title .ln > span{display:inline-block}
+.ln-a{text-align:left}
+/* T と Y の接触を避けるための字間補正（TY のみ） */
+.hero-title .kt{margin-right:.05em}
+.hero-end{display:block;width:max-content;margin-left:auto;text-align:left}
+.hero-end .ln{text-align:left}
+/* TO の T 右端を FROM の M 右端に揃える（REALITY. の位置は変えない）。単位はフォントサイズ(em)基準 */
+.hero-title{container-type:inline-size}
+.hero-end .ln-b{position:relative;left:calc(7.988em - 100cqw)}
+
+/* TOの左の余白。最終行の下端＝REALITY.のベースライン（--copy-bottom で微調整） */
+.hero-title .to-copy{
+  --copy-bottom:26px;
+  position:absolute;left:0;bottom:var(--copy-bottom);
+  font-family:var(--font-jp);font-weight:400;text-transform:none;
+  font-size:clamp(15px,1.85vw,26px);line-height:1.45;letter-spacing:.08em;text-align:left;white-space:nowrap;
+}
+
+/* 罫線と事業範囲・相談導線（ファーストビュー内） */
+.hero-rule{margin-top:var(--s4)}
+.hero-intro{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);
+  padding:var(--s3) 0 0;
+}
+.hero-intro p{margin:0;font-family:var(--font-jp);font-weight:400;font-size:clamp(15px,1.6vw,20px);letter-spacing:.08em}
+.hero-intro small{display:block;margin-top:var(--s1);font-family:var(--font-jp);font-weight:400;font-size:13px;letter-spacing:.06em;color:#555}
+
+/* 相談ボタン：白背景・黒細枠・黒文字 */
+.cta{
+  display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s4);
+  padding:var(--s2) var(--s3);border:1px solid var(--c-ink);text-decoration:none;
+  font-family:var(--font-jp);font-weight:400;font-size:14px;letter-spacing:.08em;
+  background:var(--c-paper);color:var(--c-ink);
+  transition:background .4s var(--ease),color .4s var(--ease);
+}
+.cta:hover{background:var(--c-ink);color:var(--c-paper)}
+.hero-intro .cta{margin-top:0}
+
+/* 写真：横長の内装（左）と縦長の外観（右）。外観は下にずらし、白い細縁付きで重ねる。
+ * 外観の右端は共通の右基準ライン（コンテンツ右端）に揃える：64% - 3% + 39% = 100% */
+.hero-photos{position:relative;margin-top:var(--s5);display:flex;align-items:flex-start}
+.photo-int,.photo-ext{margin:0;position:relative}
+.photo-int{width:64%;z-index:1}
+.photo-ext{width:39%;margin-left:-3%;margin-top:9vw;z-index:2;border:6px solid var(--c-paper);background:var(--c-paper)}
+.photo-int img,.photo-ext img{width:100%;display:block}
+.photo-int img{aspect-ratio:3/2;object-fit:cover}
+.photo-ext img{aspect-ratio:3/4;object-fit:cover}
+.photo-ext{will-change:transform}
+.hero-caption{margin:var(--s2) 0 0;font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:var(--c-grey)}
+
+/* ---------- 共通セクション ---------- */
+.section{padding:var(--s6) var(--gutter);position:relative}
+.section-head{margin:0 0 var(--s4)}
+.section-title{margin:0;font-family:var(--font-small);font-weight:400;text-transform:uppercase;font-size:clamp(14px,1.6vw,18px);letter-spacing:.12em}
+.jp-lead{font-family:var(--font-jp);font-weight:400;font-size:clamp(24px,3.6vw,44px);line-height:1.5;letter-spacing:.08em;margin:0}
+.body-jp{font-family:var(--font-jp);font-weight:400;font-size:15px;line-height:2.1;letter-spacing:.06em;max-width:34em;margin:var(--s3) 0 0}
+.link-arrow{display:inline-flex;align-items:center;gap:var(--s2);text-decoration:none;font-family:var(--font-small);font-weight:400;font-size:12px;letter-spacing:.12em;margin-top:var(--s4)}
+.link-arrow:hover{color:var(--c-grey)}
+
+/* ---------- 事業説明（黒背景：罫線は白） ---------- */
+.biz{background:var(--c-ink);color:var(--c-paper)}
+.biz .rule{background:var(--c-paper)}
+.biz-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+.biz .jp-lead{font-size:clamp(26px,4vw,52px)}
+.biz-note{font-family:var(--font-jp);font-weight:400;font-size:14px;letter-spacing:.06em;color:#bdbdbd;margin:var(--s3) 0 0}
+.biz .cta{border-color:var(--c-paper);background:var(--c-paper);color:var(--c-ink)}
+.biz .cta:hover{background:var(--c-ink);color:var(--c-paper)}
+
+/* ---------- OUR CONCEPT ---------- */
+.concept-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-items:start}
+.concept-photo{aspect-ratio:4/5;width:100%;max-height:640px}
+
+/* ---------- OUR SERVICES ---------- */
+.services-title{
+  margin:0 0 var(--s4);font-family:var(--font-big);font-weight:900;text-transform:uppercase;
+  font-size:clamp(48px,10vw,160px);line-height:.95;letter-spacing:0;white-space:nowrap;
+}
+.service-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.service{border-top:var(--c-rule-thin) solid var(--c-ink);padding:var(--s3) 0 var(--s4);display:flex}
+.service a{text-decoration:none;display:flex;flex-direction:column;width:100%;height:100%}
+.service-no{font-family:var(--font-small);font-weight:400;font-size:11px;letter-spacing:.12em;margin:0 0 var(--s3)}
+.service-name{
+  font-family:var(--font-big);font-weight:900;text-transform:uppercase;
+  font-size:clamp(26px,2.6vw,40px);letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  margin:0 0 var(--s2);transition:color .4s var(--ease);
+}
+.service-sub{font-family:var(--font-jp);font-weight:400;font-size:16px;letter-spacing:.08em;margin:0 0 var(--s1)}
+.service-desc{font-family:var(--font-jp);font-weight:400;font-size:14px;line-height:2;letter-spacing:.06em;margin:auto 0 0;color:#333;min-height:4em}
+.service:hover .service-name{color:var(--c-grey)}
+
+/* ---------- CONSULTATION ---------- */
+.consult-list{list-style:none;margin:var(--s4) 0 0;padding:0;border-top:1px solid #d6d6d6}
+.consult-list li{border-bottom:1px solid #d6d6d6;padding:var(--s3) 0;font-family:var(--font-jp);font-weight:400;font-size:clamp(16px,2vw,22px);letter-spacing:.08em;line-height:1.6}
+.consult-list li::before{content:"";display:inline-block;width:12px;height:1px;background:var(--c-ink);vertical-align:middle;margin-right:var(--s2)}
+
+/* ---------- 画面幅ごと ---------- */
+@media (min-width:761px){
+  .concept-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .biz-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}
+  .service-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+  .service{padding-right:var(--s2)}
+}
+@media (max-width:760px){
+  .hero-title{line-height:.95}
+  .hero-meta{font-size:11px}
+  .hero-meta .jp{font-size:12px;white-space:nowrap}
+  .hero-meta > span{white-space:nowrap}
+  /* SP：TOの左の余白に日本語を配置（幅が足りる文字サイズに調整） */
+  .hero-title .to-copy{font-size:12px;line-height:1.5;letter-spacing:.04em;--copy-bottom:5.5px}
+  .hero-intro{flex-direction:column;align-items:flex-start}
+  .hero-photos{margin-top:var(--s4)}
+  .photo-int{width:70%}
+  .photo-ext{width:44%;margin-left:-14%;margin-top:18vw;border-width:4px}
+  .services-title{font-size:10.4vw;letter-spacing:-.02em}
+  .service-name{font-size:30px}
+  .service-desc{min-height:0}
+  .section{padding:var(--s6) var(--gutter)}
+}
