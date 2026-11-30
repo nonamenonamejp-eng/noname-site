@@ -413,3 +413,16 @@ em,i,cite,dfn,var,address{font-style:normal!important}
   .comp-02{--cl:34%}
   .comp-04{--cl:32%}
 }
+
+/* 英字見出し：2行目は右揃え（ヘッダー線の右端に「.」の右端を合わせる） */
+.page-big .ln:nth-child(2){text-align:right;margin-right:-.062em}
+
+/* 英字見出し：PCは全ページ同じ大きさ（最も長い見出し DESIGN / WITH PURPOSE. が左右いっぱいになる大きさ） */
+@media (min-width:761px){
+  .page-big{font-size:min(calc(100cqw * .995 / 8.94),210px)}
+}
+
+/* MANAGEMENT の TAKE / CONTROL. のみ例外（PC）：2行目の C を、1行目 TAKE の E の真下から始める */
+@media (min-width:761px){
+  .page-big.big-management .ln:nth-child(2){text-align:left;margin-left:2.268em!important;margin-right:0!important}
+}
