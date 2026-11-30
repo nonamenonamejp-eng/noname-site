@@ -206,11 +206,11 @@ p,.body-jp,.service-desc,.foot-body{word-break:normal;line-break:strict;overflow
   .site-header{height:var(--header-h);padding-bottom:12px;align-items:flex-end}
   .gnav{display:flex;align-items:flex-end;gap:clamp(16px,1.9vw,30px);margin-left:auto}
   .header-right,.site-menu{display:none}
-  .gi{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-decoration:none;color:var(--c-ink);white-space:nowrap}
+  .gi{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--c-ink);white-space:nowrap}  /* 英字と日本語は中央揃え */
   .gi .en{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-big);font-weight:900;font-size:14.5px;line-height:1;letter-spacing:0;text-transform:uppercase;padding-bottom:4px;background:linear-gradient(var(--c-ink),var(--c-ink)) left bottom/0 1px no-repeat;transition:background-size .25s var(--ease),color .25s var(--ease)}
   .gi .en{align-items:flex-start;gap:3px}
   .gi .en .arrow{width:.9em;height:.9em;flex:none;margin:.12em 0 0;vertical-align:top}  /* 文字の右隣・矢印上端は文字上端（キャップ高）に合わせる */
-  .gi .jp{display:block;font-family:var(--font-jp);font-weight:400;font-size:10px;line-height:1;letter-spacing:.06em;color:#666;min-height:10px}
+  .gi .jp{display:block;text-align:center;font-family:var(--font-jp);font-weight:400;font-size:10px;line-height:1;letter-spacing:.06em;color:#666;min-height:10px}
   .gi:hover .en,.gi:focus-visible .en,.gi.is-current .en{background-size:100% 1px}
   .gi:hover .en{color:var(--c-ink)}
   .gi-tap .en img{height:14.5px;width:auto}

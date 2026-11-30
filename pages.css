@@ -258,7 +258,7 @@ em,i,cite,dfn,var,address{font-style:normal!important}
   .page-visual .comp{max-width:none;aspect-ratio:3/2}
   .comp-01 .m{left:22%;top:4%;width:50%}
   .comp-01 .s1{left:0;top:63%;width:24%}
-  .comp-01 .s2{left:74%;top:2%;width:22%}
+  .comp-01 .s2{left:71%;top:0;width:20%}  /* 右上の写真を主写真に重ねる（金額部分には掛けない） */
   .comp-02 .m{left:0;top:6%;width:48%}
   .comp-02 .s1{left:40%;top:34%;width:32%}
   .comp-02 .s2{left:70%;top:58%;width:22%}
@@ -271,3 +271,30 @@ em,i,cite,dfn,var,address{font-style:normal!important}
   .comp-05 .m{left:0;top:0;width:56%}
   .comp-05 .s1{left:50%;top:42%;width:36%}
 }
+
+/* ===== CONCEPT IMAGE：メイン写真の真下に配置 / 英字大見出しを左右いっぱいに（PC） ===== */
+.comp .comp-note{position:absolute;z-index:4;margin:0;left:var(--cl,0%);top:calc(var(--cb,80%) + 14px);white-space:nowrap}
+.comp-01{--cl:16%;--cb:78%}
+.comp-02{--cl:0%;--cb:70%}
+.comp-03{--cl:40%;--cb:70%}
+.comp-04{--cl:0%;--cb:46%}
+.comp-05{--cl:0%;--cb:70%}
+.page-visual .comp-note{margin:0}
+.page-titleblock{container-type:inline-size}
+@media (min-width:761px){
+  .page-big{font-size:min(calc(100cqw * .995 / var(--em)),210px)}  /* 最長行が左右いっぱい。文字数が少ない見出しは上限210pxで例外 */
+}
+@media (min-width:1025px){
+  .comp-01{--cl:22%;--cb:79%}
+  .comp-02{--cl:0%;--cb:88%}
+  .comp-03{--cl:46%;--cb:81%}
+  .comp-04{--cl:0%;--cb:69%}
+  .comp-05{--cl:0%;--cb:84%}
+  /* PRODUCE：メイン右の写真は右上がり */
+  .comp-02 .m{left:0;top:22%;width:44%}
+  .comp-02 .s1{left:38%;top:14%;width:30%}
+  .comp-02 .s2{left:66%;top:2%;width:26%}
+}
+.comp-01{--cl:30%}
+@media (min-width:1025px){ .comp-01{--cl:22%} .comp-01 .s1{width:21%} }
+@media (max-width:360px){ .comp-04 .s1{left:36%} }
