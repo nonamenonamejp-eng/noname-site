@@ -298,3 +298,118 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 .comp-01{--cl:30%}
 @media (min-width:1025px){ .comp-01{--cl:22%} .comp-01 .s1{width:21%} }
 @media (max-width:360px){ .comp-04 .s1{left:36%} }
+
+/* ===== 写真構成の再構築（PC）：主写真を大きく、副写真は角に少しだけ重ねる。内容（金額・書類）は隠さない ===== */
+@media (min-width:1025px){
+  .page-visual,.page-visual .comp{max-width:none}
+  /* 01 CONCEPT：中央寄り。見積の金額は覆わない */
+  .comp-01{--cl:24%;--cb:72%}
+  .comp-01 .m{left:14%;top:0;width:48%}
+  .comp-01 .s1{left:0;top:62%;width:22%}
+  .comp-01 .s2{left:60%;top:0;width:28%}
+  /* 03 DESIGN：主写真を右、副写真は左へ階段状 */
+  .comp-03{--cl:40%;--cb:81%}
+  .comp-03 .m{left:40%;top:0;width:54%}
+  .comp-03 .s1{left:24%;top:20%;width:26%}
+  .comp-03 .s2{left:2%;top:50%;width:22%}
+  /* 04 MANAGEMENT：左上から右下への階段 */
+  .comp-04{--cl:0%;--cb:69%}
+  .comp-04 .m{left:0;top:0;width:46%}
+  .comp-04 .s1{left:36%;top:40%;width:30%}
+  .comp-04 .s2{left:63%;top:50%;width:28%}
+  /* 05 PROFILE：主写真が大、副写真は右下に重ねる */
+  .comp-05{--cl:0%;--cb:84%}
+  .comp-05 .m{left:0;top:0;width:56%}
+  .comp-05 .s1{left:44%;top:36%;width:38%}
+}
+
+/* ===== ルール：写真群は左右いっぱい（左端0%〜右端100%）。重なり・大きさはページごとに変える ===== */
+.page-visual{width:100%}
+.comp-01 .s1{left:0}
+.comp-01 .s2{left:74%;width:26%}
+.comp-02 .s2{left:74%;width:26%}
+.comp-03 .s2{left:0}
+.comp-04 .s2{left:70%;width:30%}
+.comp-05 .s1{left:64%;width:36%}
+@media (min-width:1025px){
+  .page-visual{max-width:none;width:100%}
+  .comp-01{--cl:26%;--cb:78%}
+  .comp-01 .m{left:18%;top:0;width:52%}
+  .comp-01 .s1{left:0;top:64%;width:24%}
+  .comp-01 .s2{left:68%;top:0;width:32%}
+  .comp-02{--cl:0%;--cb:88%}
+  .comp-02 .m{left:0;top:22%;width:44%}
+  .comp-02 .s1{left:38%;top:20%;width:38%}
+  .comp-02 .s2{left:74%;top:0;width:26%}
+  .comp-03{--cl:44%;--cb:84%}
+  .comp-03 .m{left:44%;top:0;width:56%}
+  .comp-03 .s1{left:22%;top:22%;width:28%}
+  .comp-03 .s2{left:0;top:52%;width:26%}
+  .comp-04{--cl:0%;--cb:72%}
+  .comp-04 .m{left:0;top:0;width:48%}
+  .comp-04 .s1{left:42%;top:42%;width:30%}
+  .comp-04 .s2{left:70%;top:52%;width:30%}
+  .comp-05{--cl:0%;--cb:90%}
+  .comp-05 .m{left:0;top:0;width:60%}
+  .comp-05 .s1{left:54%;top:28%;width:46%}
+}
+
+/* 文の途中で折り返さない：句読点・意味の区切りでのみ改行（.ph の単位） */
+.phr{display:inline-block}
+
+/* ===== 写真ルール：メイン写真は必ず左右中央／重ねた写真はメインの上端・下端と揃えない／左右に広げる ===== */
+.comp-01{--cl:30%;--cb:64%}
+.comp-01 .m{left:20%;top:4%;width:60%}
+.comp-01 .s1{left:0;top:56%;width:28%}
+.comp-01 .s2{left:78%;top:0;width:22%}
+.comp-02{--cl:20%;--cb:74%}
+.comp-02 .m{left:20%;top:14%;width:60%}
+.comp-02 .s1{left:0;top:44%;width:26%}
+.comp-02 .s2{left:72%;top:6%;width:28%}
+.comp-03{--cl:20%;--cb:70%}
+.comp-03 .m{left:20%;top:10%;width:60%}
+.comp-03 .s1{left:0;top:24%;width:26%}
+.comp-03 .s2{left:72%;top:52%;width:28%}
+.comp-04{--cl:23%;--cb:54%}
+.comp-04 .m{left:23%;top:0;width:54%}
+.comp-04 .s1{left:0;top:30%;width:30%}
+.comp-04 .s2{left:68%;top:40%;width:32%}
+.comp-05{--cl:16%;--cb:68%}
+.comp-05 .m{left:16%;top:0;width:68%}
+.comp-05 .s1{left:74%;top:36%;width:26%}
+@media (min-width:1025px){
+  .comp-01{--cl:32%;--cb:72%}
+  .comp-01 .m{left:26%;top:0;width:48%}
+  .comp-01 .s1{left:0;top:52%;width:30%}
+  .comp-01 .s2{left:72%;top:4%;width:28%}
+  .comp-02{--cl:28%;--cb:80%}
+  .comp-02 .m{left:28%;top:14%;width:44%}
+  .comp-02 .s1{left:0;top:40%;width:32%}
+  .comp-02 .s2{left:70%;top:6%;width:30%}
+  .comp-03{--cl:25%;--cb:83%}
+  .comp-03 .m{left:25%;top:8%;width:50%}
+  .comp-03 .s1{left:0;top:20%;width:30%}
+  .comp-03 .s2{left:72%;top:52%;width:28%}
+  .comp-04{--cl:27%;--cb:69%}
+  .comp-04 .m{left:27%;top:0;width:46%}
+  .comp-04 .s1{left:0;top:30%;width:30%}
+  .comp-04 .s2{left:70%;top:50%;width:30%}
+  .comp-05{--cl:20%;--cb:90%}
+  .comp-05 .m{left:20%;top:0;width:60%}
+  .comp-05 .s1{left:68%;top:32%;width:32%}
+}
+
+/* プロフィール黒帯：行間・段落間を統一（行内は詰め、段落間は一定の空き） */
+.page-dark p{line-height:1.8}
+.page-dark .sp{height:calc(1.8em + 8px)}
+
+/* 「NO NAME™」は途中で改行しない */
+.nn{white-space:nowrap}
+
+/* CONCEPT IMAGE：左サブ写真の右隣から始め、写真と重ならない */
+.comp-02{--cl:28.5%}
+.comp-04{--cl:32%}
+@media (min-width:1025px){
+  .comp-02{--cl:34%}
+  .comp-04{--cl:32%}
+}
