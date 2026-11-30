@@ -85,7 +85,8 @@
 
 /* ---------- OUR CONCEPT ---------- */
 .concept-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-items:start}
-.concept-photo{aspect-ratio:4/5;width:100%;max-height:640px}
+.concept-photo{width:100%;margin:0}
+.concept-photo img{width:100%;height:auto;display:block;filter:grayscale(1)}  /* 変形・トリミングなし。幅は従来の枠のまま */
 
 /* ---------- OUR SERVICES ---------- */
 .services-title{
