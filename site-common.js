@@ -70,7 +70,7 @@
   items.forEach(function (el) { io.observe(el); });
 })();
 
-/* スクランブルテキスト: ヘッダーの英字メニュー名=ホバー時（ホバーできない端末では動かさない）／ページ番号=表示と同時に1回。日本語・矢印・TAPロゴ・ロゴ下の文字は対象外 */
+/* スクランブルテキスト: ヘッダーの英字メニュー名=ホバー時（ホバーできない端末では動かさない）／ロゴ下の文字=表示時に1回。日本語・矢印・TAPロゴ・ページ番号は対象外 */
 (function(){
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   var LAT="ABCDEFGHIJKLMNOPQRSTUVWXYZ",KANA="アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワ";
@@ -104,8 +104,8 @@
       function go(){ts.forEach(function(t){run(t,640)})}
       a.addEventListener("mouseenter",go);a.addEventListener("focus",go);
     });
-    var pn=document.querySelector(".page-no");
-    if(pn)pn.querySelectorAll(".pn-n,.pn-t").forEach(function(t){run(t,1100)});
+    var tg=document.querySelector(".site-header .brand .tagline");
+    if(tg)setTimeout(function(){run(tg,1100)},350);
   }
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(init);
 })();

@@ -223,6 +223,6 @@ p,.body-jp,.service-desc,.foot-body{word-break:normal;line-break:strict;overflow
   .menu-toggle .menu-label{display:block;position:absolute;left:0;top:50%;width:auto;height:auto;background:none;transition:none;transform:translateY(-50%);white-space:nowrap;font-family:var(--font-small);font-size:10px;line-height:1;letter-spacing:.14em;color:var(--c-ink)}
 }
 
-/* スクランブル中だけ色変化（新ヘッダーの英字メニュー名・ページ番号のみ） */
-.site-header .gi .en>span,.page-no .pn-n,.page-no .pn-t{transition:color .25s ease}
-.site-header .sc-on,.page-no .sc-on{color:#FF0066!important}
+/* スクランブル中だけ色変化（新ヘッダーの英字メニュー名・ロゴ下の文字のみ） */
+.site-header .gi .en>span,.site-header .tagline{transition:color .25s ease}
+.site-header .sc-on{color:#FF0066!important}
