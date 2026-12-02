@@ -497,7 +497,7 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 
 @media (max-width:1200px){.cv .sim-big{font-size:calc(100cqw / 9)}.cv .sim-res{gap:.7em}.cv .sim-side .sim-fee{font-size:9.5px}.cv .sim-side .sim-note{font-size:9px}}
 
-/* 文言調整: 指定どおりの改行を保つため、1行が収まる大きさに自動縮小 */
-.item:has(p.fit){container-type:inline-size}
-.item p.fit{white-space:nowrap;font-size:min(1em,calc(100cqw / (var(--n) * 1.12)))}
-.page-dark p.fitv{white-space:nowrap;font-size:min(1em,calc((100vw - 48px) / (var(--n) * 1.12)))}
+/* PROFILE 事業内容: ・の位置を縦にそろえる3列 */
+.biz-grid{display:grid;grid-template-columns:repeat(3,max-content);column-gap:1.5em;justify-content:start}
+@media (max-width:600px){.biz-grid{column-gap:1em}}
+@media (max-width:380px){dl dd.biz-grid{column-gap:.4em;font-size:calc((100vw - 48px) / 24)}}
