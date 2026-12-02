@@ -430,3 +430,8 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 /* 実質削減額「500,000円」：欄の幅に必ず収める（円が見切れない） */
 .page-price .sim{container-type:inline-size}
 .page-price .sim-big{font-size:min(132px,calc(100cqw / 4.95))}
+
+/* ページ番号: 数字・線・文字を縦中央で揃える（全頁） */
+.page-no{display:flex;align-items:center;gap:.9em;line-height:1}
+.page-no .pn-n,.page-no .pn-t{display:block;line-height:1;letter-spacing:.14em;margin-right:-.14em}
+.page-no .pn-bar{display:block;width:1.8em;height:1px;background:currentColor;flex:none}
