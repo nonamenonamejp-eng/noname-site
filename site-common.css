@@ -214,6 +214,7 @@ p,.body-jp,.service-desc,.foot-body{word-break:normal;line-break:strict;overflow
   .gi:hover .en,.gi:focus-visible .en,.gi.is-current .en{background-size:100% 1px}
   .gi:hover .en{color:var(--c-ink)}
   .gi-tap .en img{height:14.5px;width:auto}
+  .gi-contact .jp{transform:translateX(-8px)}  /* お問い合わせ：矢印(幅.9em+隙間3px=約16px)を除いたCONTACTの文字幅の中央に合わせる */
   .gi:focus-visible{outline:2px solid var(--c-ink);outline-offset:4px}
 }
 @media (min-width:761px) and (max-width:1024px){

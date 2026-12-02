@@ -56,12 +56,74 @@
     <p class="page-lead" data-reveal>無駄を削る。<br>価値は、削らない。</p>
   </div>
   <div class="page-visual tight">
-    <div class="comp comp-01" aria-label="写真構成（仮）" data-reveal>
-      <figure class="shot m"><img src="photos/01-main.jpg" alt="" loading="lazy" onerror="this.remove()"></figure><figure class="shot s1 front"><img src="photos/01-sub1.jpg" alt="" loading="lazy" onerror="this.remove()"></figure><figure class="shot s2 front"><img src="photos/01-sub2.jpg" alt="" loading="lazy" onerror="this.remove()"></figure>
-      <p class="comp-note">CONCEPT IMAGE ※コスト削減の試算例</p>
+
+  <div class="cv" aria-label="写真構成とコスト削減の試算（仮）">
+    <div class="cv-stage" data-reveal>
+      <figure class="shot cvm"><img src="photos/01-main-cut.png" alt="改装工事の見積書（A案・B案）を比較した写真" width="1000" height="690" loading="lazy"></figure><figure class="shot cvs1 front"><img src="photos/01-sub1.jpg" alt="" loading="lazy" onerror="this.remove()"></figure><figure class="shot cvs2 front"><img src="photos/01-sub2.jpg" alt="" loading="lazy" onerror="this.remove()"></figure>
+    </div>
+    <p class="cv-note">CONCEPT IMAGE ※コスト削減の試算例</p>
+    <div class="sim" id="cv-sim">
+      <p class="sim-title">COST SIMULATION.</p>
+      <div class="sim-cols">
+        <div class="sim-row r1">
+          <p class="sim-k">他社のお見積り</p>
+          <p class="sim-v"><span class="num" data-to="2800000">2,800,000</span><span class="unit">円</span></p>
+          <div class="bar-track"><div class="bar bar-grey" style="--w:100%"></div></div>
+        </div>
+        <div class="sim-row r2">
+          <p class="sim-k">見直し後のお見積り</p>
+          <p class="sim-v"><span class="num" data-to="2100000">2,100,000</span><span class="unit">円</span></p>
+          <div class="bar-track"><div class="bar bar-black" style="--w:75%"></div></div>
+        </div>
+      </div>
+      <div class="sim-row r3">
+        <p class="sim-k">コスト削減額</p>
+        <p class="sim-v"><span class="num" data-to="700000">700,000</span><span class="unit">円</span></p>
+        <div class="bar-track split"><div class="bar bar-black" style="--w:71.4286%"></div><div class="bar bar-grey" style="--w:28.5714%"></div></div>
+      </div>
+      <div class="sim-result">
+        <p class="sim-k">お客様の実質削減額</p>
+        <div class="sim-res">
+          <p class="sim-big"><span class="num" data-to="500000">500,000</span><span class="unit">円</span></p>
+          <div class="sim-side">
+            <p class="sim-fee">NO NAME™ 報酬 <span class="num" data-to="200000">200,000</span><span class="unit">円</span></p>
+            <p class="sim-note">※税別・コスト削減の試算例</p>
+          </div>
+        </div>
+      </div>
+      <script>
+      (function(){
+        var s=document.currentScript.parentElement;
+        var nums=[].slice.call(s.querySelectorAll('.num'));
+        var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function show(){ s.classList.add('is-go'); }
+        if(reduce||!('IntersectionObserver' in window)){ show(); return; }
+        function fmt(n){ return n.toLocaleString('en-US'); }
+        function countUp(el,dur){
+          var to=+el.getAttribute('data-to'), t0=null;
+          function step(ts){ if(t0===null) t0=ts; var p=Math.min((ts-t0)/dur,1); el.textContent=fmt(Math.round(to*p)); if(p<1) requestAnimationFrame(step); }
+          requestAnimationFrame(step);
+        }
+        nums.forEach(function(el){ el.textContent='0'; });
+        var io=new IntersectionObserver(function(es){
+          es.forEach(function(e){
+            if(!e.isIntersecting) return;
+            io.disconnect();
+            setTimeout(function(){
+              show();
+              var starts=[0,900,1800,2700,2700];
+              nums.forEach(function(el,i){ setTimeout(function(){ countUp(el,1100); }, starts[i]||0); });
+            },600);
+          });
+        },{threshold:.35});
+        io.observe(s);
+      })();
+      </script>
     </div>
   </div>
-  <section class="page-dark" aria-label="メインメッセージ"><h2 class="sec-title" data-reveal><span class="phr">同じ予算でも、</span><span class="phr">できることは</span><span class="phr">変わる。</span></h2><p data-reveal><span class="phr">何にこだわり、</span><span class="phr">何を省き、</span><span class="phr">どこに予算を使うのか。</span></p><p data-reveal><span class="phr">ひとつひとつではなく、</span><span class="phr">店舗全体を考えることで、</span><span class="phr">無駄なコストを抑え</span></p><p data-reveal><span class="phr">必要なところに</span><span class="phr">価値を生み出します。</span></p></section><section class="page-sec page-sec-wide"><h2 class="sec-title" data-reveal>OUR APPROACH.</h2><div class="item-list"><div class="item" data-reveal><p class="item-no">01 — OPTIMIZATION.</p><h3 class="item-title">最適化</h3><p data-reveal>見積内容から施工方法を精査し、既存設備を最大限に活かす。</p><p data-reveal>必要な費用と削減できる費用を整理し、本当に注力すべき点を見出します。</p></div><div class="item" data-reveal><p class="item-no">02 — CONSISTENCY.</p><h3 class="item-title">一貫性</h3><p data-reveal>看板、内装、外装、照明、ロゴ、WEB。</p><p data-reveal>店舗全体をひとつのコンセプトでつなぐ。</p></div><div class="item" data-reveal><p class="item-no">03 — ONE STOP.</p><h3 class="item-title">一元化</h3><p data-reveal>企画から業者選定、発注支援、現場調整まで。</p><p data-reveal><span class="nn">NO NAME™</span>がひとつの窓口となり、多忙なオーナーの開業・改装時の負担軽減をお手伝いします。</p></div></div></section>
+
+  </div>
+  <section class="page-dark" aria-label="メインメッセージ"><h2 class="sec-title" data-reveal><span class="phr">同じ予算でも、</span><span class="phr">できることは</span><span class="phr">変わる。</span></h2><p data-reveal><span class="phr">何にこだわり、</span><span class="phr">何を省き、</span><span class="phr">どこに予算を使うのか。</span></p><p data-reveal><span class="phr">ひとつひとつではなく、</span><span class="phr">店舗全体を考えることで、</span><span class="phr">無駄なコストを抑え</span></p><p data-reveal><span class="phr">必要なところに</span><span class="phr">価値を生み出します。</span></p></section><section class="page-sec page-sec-wide"><h2 class="sec-title" data-reveal>OUR APPROACH.</h2><div class="item-list"><div class="item" data-reveal><p class="item-no">01 — OPTIMIZATION.</p><h3 class="item-title">最適化</h3><p data-reveal>見積内容から施工方法を精査し、既存設備を最大限に活かす。</p><p data-reveal class="fit" style="--n:22"><span class="phr">必要な費用と削減できる費用を整理し、本当に</span><br><span class="phr">注力すべき点を見出します。</span></p></div><div class="item" data-reveal><p class="item-no">02 — CONSISTENCY.</p><h3 class="item-title">一貫性</h3><p data-reveal>看板、内装、外装、照明、ロゴ、WEB。</p><p data-reveal>店舗全体をひとつのコンセプトでつなぐ。</p></div><div class="item" data-reveal><p class="item-no">03 — ONE STOP.</p><h3 class="item-title">一元化</h3><p data-reveal>企画から業者選定、発注支援、現場調整まで。</p><p data-reveal class="fit" style="--n:25"><span class="nn">NO NAME™</span>がひとつの窓口となり、多忙な<br>オーナーの開業・改装時の負担軽減をお手伝いします。</p></div></div></section>
   <a class="page-cta" href="mailto:info@noname.bz" data-reveal>開業・改装について相談する <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 L21 3 M13 3 H21 V11"/></svg></a>
   <br>
   <a class="page-back" href="index.html">TOPへ戻る <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 L21 3 M13 3 H21 V11"/></svg></a>
