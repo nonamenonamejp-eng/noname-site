@@ -9,7 +9,7 @@
 .points{list-style:none;margin:var(--s4) 0 0;padding:0;border-top:var(--c-rule-thin) solid var(--c-ink);max-width:34em}
 .points li{border-bottom:var(--c-rule-thin) solid var(--c-ink);padding:var(--s2) 0;font-family:var(--font-jp);font-weight:400;font-size:clamp(15px,1.6vw,18px);letter-spacing:.08em;line-height:1.6}
 .points li::before{content:"";display:inline-block;width:12px;height:1px;background:var(--c-ink);vertical-align:middle;margin-right:var(--s2)}
-.page-cta{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:var(--s2) var(--s3);border:1px solid var(--c-ink);text-decoration:none;font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-ink);background:var(--c-paper);transition:background .4s var(--ease),color .4s var(--ease)}
+.page-cta{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:var(--s2) var(--s3);border:1px solid var(--c-ink);text-decoration:none;font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-text);background:var(--c-paper);transition:background .4s var(--ease),color .4s var(--ease)}
 .page-cta:hover{background:var(--c-ink);color:var(--c-paper)}
 .page-back{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s3);text-decoration:none;font-family:var(--font-small);font-size:12px;letter-spacing:.12em}
 .page-back:hover{color:var(--c-grey)}
@@ -20,7 +20,7 @@
 .shot{position:absolute;margin:0;box-sizing:border-box;aspect-ratio:1/1;background:transparent;overflow:hidden;border-radius:0;box-shadow:none}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
 .shot.front{border:var(--c-rule-thin) solid var(--c-paper)}
-.comp-note{margin:var(--s2) 0 0;font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:#767676}
+.comp-note{margin:var(--s2) 0 0;font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:var(--c-grey)}
 
 /* 01 CONCEPT：中央の大きなメイン、左下と右上に小さな写真を非対称に */
 .comp-01 .m{left:16%;top:12%;width:66%}
@@ -97,7 +97,7 @@
 .sec-title{margin:0 0 var(--s3);padding-top:var(--s2);border-top:var(--c-rule-thin) solid var(--c-ink);font-family:var(--font-small);font-weight:400;font-size:14px;letter-spacing:.14em;text-transform:uppercase;line-height:1.4}
 .page-sec{margin-top:var(--s6);max-width:40em}
 .page-sec p{font-family:var(--font-jp);font-weight:400;font-size:15px;line-height:2.1;letter-spacing:.06em;margin:0}
-.page-sec .lead{margin:0 0 var(--s2);font-size:clamp(18px,2vw,22px);line-height:1.6;color:var(--c-ink)}
+.page-sec .lead{margin:0 0 var(--s2);font-size:clamp(18px,2vw,22px);line-height:1.6;color:var(--c-text)}
 .page-sec .sp{height:var(--s2)}
 .item{margin:0 0 var(--s4);padding-top:var(--s2);border-top:var(--c-rule-thin) solid #d6d6d6}
 .item-no{font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-grey);margin:0 0 var(--s1)}
@@ -118,7 +118,7 @@
 .page-dark .sp{height:var(--s2)}
 
 /* 重要文（太字）。黒背景では白太字 */
-.key{font-weight:700;color:var(--c-ink)}
+.key{font-weight:700;color:var(--c-text)}
 .page-dark .key{color:var(--c-paper)}
 .key.draw{position:relative;display:inline-block;padding-bottom:.25em}
 .key.draw::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--c-rule-thin);background:currentColor;transform:scaleX(0);transform-origin:left center}
@@ -127,8 +127,8 @@
 
 /* スクロール初回の色変化（グレー → 本文色）と緩やかな浮上 */
 .js .page-sec [data-reveal],.js .page-head [data-reveal]{color:#b3b3b3;transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),color 1.4s var(--ease)}
-.js .page-sec [data-reveal].is-in,.js .page-head [data-reveal].is-in{color:#555}
-.js .page-sec .key,.js .page-sec .item-title,.js .page-sec .lead{color:var(--c-ink)}
+.js .page-sec [data-reveal].is-in,.js .page-head [data-reveal].is-in{color:var(--c-text)}
+.js .page-sec .key,.js .page-sec .item-title,.js .page-sec .lead{color:var(--c-text)}
 .js .page-dark [data-reveal]{color:#6f6f6f;transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),color 1.4s var(--ease)}
 .js .page-dark [data-reveal].is-in{color:#d9d9d9}
 .js .page-dark .key{color:var(--c-paper)}
@@ -151,12 +151,12 @@
 /* 4項目は PC で 2列×2段 */
 @media (min-width:1025px){ .item-list.cols2{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* 詳細本文の可読性（本文は濃いグレー、サービス名・見出しは黒・太字） */
-.page-sec p{font-size:16px;line-height:2;color:#333}
-.page-sec .lead{color:var(--c-ink)}
-.item-no{color:var(--c-ink);font-weight:700;font-size:13px;letter-spacing:.1em}
-.item-title{color:var(--c-ink)}
-.js .page-sec [data-reveal].is-in{color:#333}
-.js .page-sec .item-no[data-reveal].is-in{color:var(--c-ink)}
+.page-sec p{font-size:16px;line-height:2;color:var(--c-text)}
+.page-sec .lead{color:var(--c-text)}
+.item-no{color:var(--c-text);font-weight:700;font-size:13px;letter-spacing:.1em}
+.item-title{color:var(--c-text)}
+.js .page-sec [data-reveal].is-in{color:var(--c-text)}
+.js .page-sec .item-no[data-reveal].is-in{color:var(--c-text)}
 /* 黒背景の本文と見出し（白基本） */
 .page-dark .sec-title,.js .page-dark .sec-title{color:var(--c-paper)}
 .js .page-dark [data-reveal].is-in{color:#f2f2f2}
@@ -190,17 +190,17 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 
 /* ===== 料金案内 PRICE（料金を説明文から独立させ、数字を大きく太く） ===== */
 .page-price .price-row{display:block;border-bottom:var(--c-rule-thin) solid var(--c-ink);padding:var(--s3) 0}
-.page-price .price-k{margin:0;font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-ink);font-weight:700;line-height:1.5}
-.page-price .price-v{margin:var(--s1) 0 var(--s2);font-family:var(--font-big);font-weight:900;font-size:clamp(34px,9vw,56px);line-height:1;letter-spacing:0;color:var(--c-ink);white-space:nowrap}
-.page-price .price-d{margin:0;font-family:var(--font-jp);font-weight:400;font-size:15px;line-height:1.8;letter-spacing:.06em;color:var(--c-ink)}
-.page-price .price-d.price-sub{font-size:13px;color:#767676;margin-top:4px}
-.page-price .price-note{margin:var(--s2) 0 0;font-family:var(--font-jp);font-size:13px;line-height:1.8;color:#767676;letter-spacing:.04em}
+.page-price .price-k{margin:0;font-family:var(--font-small);font-size:12px;letter-spacing:.12em;color:var(--c-text);font-weight:700;line-height:1.5}
+.page-price .price-v{margin:var(--s1) 0 var(--s2);font-family:var(--font-big);font-weight:900;font-size:clamp(34px,9vw,56px);line-height:1;letter-spacing:0;color:var(--c-text);white-space:nowrap}
+.page-price .price-d{margin:0;font-family:var(--font-jp);font-weight:400;font-size:15px;line-height:1.8;letter-spacing:.06em;color:var(--c-text)}
+.page-price .price-d.price-sub{font-size:13px;color:var(--c-grey);margin-top:4px}
+.page-price .price-note{margin:var(--s2) 0 0;font-family:var(--font-jp);font-size:13px;line-height:1.8;color:var(--c-grey);letter-spacing:.04em}
 /* COST SIMULATION（細い角丸バーを維持） */
 .page-price .sim{margin:var(--s5) 0 var(--s4);padding-top:var(--s3)}
 .page-price .sim-title{margin:0 0 var(--s3);font-family:var(--font-small);font-size:12px;letter-spacing:.14em;line-height:1.5}
 .page-price .sim-row{margin:0 0 var(--s3)}
-.page-price .sim-k{margin:0 0 4px;font-family:var(--font-jp);font-size:14px;font-weight:400;letter-spacing:.06em;line-height:1.6;color:var(--c-ink)}
-.page-price .sim-v{margin:0 0 var(--s1);font-family:var(--font-jp);font-size:clamp(20px,3vw,26px);font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--c-ink)}
+.page-price .sim-k{margin:0 0 4px;font-family:var(--font-jp);font-size:14px;font-weight:400;letter-spacing:.06em;line-height:1.6;color:var(--c-text)}
+.page-price .sim-v{margin:0 0 var(--s1);font-family:var(--font-jp);font-size:clamp(20px,3vw,26px);font-weight:700;letter-spacing:.04em;line-height:1.4;color:var(--c-text)}
 .page-price .sim-v .num{font-family:var(--font-big);font-weight:900;letter-spacing:0}
 .page-price .bar-track{display:flex;width:100%;height:9px;border-radius:5px;overflow:hidden}
 .page-price .bar{height:100%;width:var(--w);border-radius:5px}
@@ -209,11 +209,11 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 .page-price .bar-grey{background:#bdbdbd}
 .page-price .bar-black{background:var(--c-ink)}
 .page-price .sim-result{margin:var(--s4) 0 0;padding-top:var(--s3);border-top:var(--c-rule-thin) solid var(--c-ink)}
-.page-price .sim-big{margin:0 0 var(--s2);font-family:var(--font-big);font-weight:900;font-size:clamp(44px,15vw,132px);line-height:.92;letter-spacing:0;white-space:nowrap;color:var(--c-ink)}
+.page-price .sim-big{margin:0 0 var(--s2);font-family:var(--font-big);font-weight:900;font-size:clamp(44px,15vw,132px);line-height:.92;letter-spacing:0;white-space:nowrap;color:var(--c-text)}
 .page-price .sim-big .num{font-family:var(--font-big);font-weight:900}
-.page-price .sim-fee{margin:0;font-family:var(--font-jp);font-size:16px;font-weight:400;color:#767676;letter-spacing:.04em;line-height:1.6}
+.page-price .sim-fee{margin:0;font-family:var(--font-jp);font-size:16px;font-weight:400;color:var(--c-grey);letter-spacing:.04em;line-height:1.6}
 .page-price .sim-fee .num{font-family:var(--font-big);font-weight:400}
-.page-price .sim-note{margin:var(--s3) 0 0;font-family:var(--font-jp);font-size:12px;font-weight:400;line-height:1.7;color:#767676;letter-spacing:.04em}
+.page-price .sim-note{margin:var(--s3) 0 0;font-family:var(--font-jp);font-size:12px;font-weight:400;line-height:1.7;color:var(--c-grey);letter-spacing:.04em}
 .page-price .sim .bar{transition:width 1.1s var(--ease)}
 .page-price .sim .r2 .bar{transition-delay:.9s}
 .page-price .sim .r3 .bar{transition-delay:1.8s}
@@ -445,7 +445,7 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 .cv .shot.cvm img{filter:none;object-fit:fill}
 .cv .shot.cvs1{left:calc(var(--s1l) * 1cqw);width:calc(var(--s1w) * 1cqw);top:calc(var(--s1t) * 1cqw)}
 .cv .shot.cvs2{left:calc(var(--s2l) * 1cqw);width:calc(var(--s2w) * 1cqw);top:calc(var(--s2t) * 1cqw)}
-.cv-note{margin:10px 0 0 calc(var(--ml) * 1cqw);font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:#767676;white-space:nowrap}
+.cv-note{margin:10px 0 0 calc(var(--ml) * 1cqw);font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:var(--c-grey);white-space:nowrap}
 .cv .sim{container-type:inline-size;margin:var(--s2) 0 0 calc(var(--ml) * 1cqw);width:calc((var(--mw) - var(--sinset)) * 1cqw);word-break:keep-all;overflow-wrap:break-word}
 @media (min-width:1025px){
   .cv{--ml:22;--mw:50;--mt:10;--s1l:.2;--s1w:24;--s1t:0;--s2l:70.3;--s2w:23.5;--s2t:23.5;--sinset:0}
@@ -481,10 +481,10 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 .cv .sim-big{margin:0;font-family:var(--font-big);font-weight:900;font-size:calc(100cqw / 7.6);line-height:.92;letter-spacing:0;white-space:nowrap}
 .cv .sim-big .num{font-family:var(--font-big);font-weight:900}
 .cv .sim-big .unit{font-size:.45em}
-.cv .sim-fee{margin:0;font-family:var(--font-jp);font-size:12.5px;font-weight:400;color:#767676;letter-spacing:.04em;line-height:1.6}
+.cv .sim-fee{margin:0;font-family:var(--font-jp);font-size:12.5px;font-weight:400;color:var(--c-grey);letter-spacing:.04em;line-height:1.6}
 .cv .sim-fee .num{font-family:var(--font-big);font-weight:400}
 .cv .sim-fee .unit{font-size:.8em}
-.cv .sim-note{margin:var(--s1) 0 0;font-family:var(--font-jp);font-size:11px;font-weight:400;line-height:1.7;color:#767676;letter-spacing:.04em}
+.cv .sim-note{margin:var(--s1) 0 0;font-family:var(--font-jp);font-size:11px;font-weight:400;line-height:1.7;color:var(--c-grey);letter-spacing:.04em}
 .cv .sim .bar{transition:width 1.1s var(--ease)}
 .cv .sim .r2 .bar{transition-delay:.9s}
 .cv .sim .r3 .bar{transition-delay:1.8s}

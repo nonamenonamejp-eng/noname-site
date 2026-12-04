@@ -8,7 +8,9 @@
 :root{
   --c-ink:#0a0a0a;
   --c-paper:#ffffff;
-  --c-grey:#8a8a8a;
+  --c-text:#555555;
+  --c-grey:#6b6a69;
+  --c-scramble:#ff7000;
   --c-rule:#0a0a0a;
   --c-rule-thin:1px;
   --c-soft:#e7e7e7;
@@ -26,7 +28,7 @@
 
 *{box-sizing:border-box}
 html{background:var(--c-paper);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;color:var(--c-ink);background:var(--c-paper);font-family:var(--font-jp);font-weight:400;font-synthesis:none;-webkit-font-smoothing:antialiased;line-height:1.9;letter-spacing:.06em;overflow-wrap:break-word}
+body{margin:0;color:var(--c-text);background:var(--c-paper);font-family:var(--font-jp);font-weight:400;font-synthesis:none;-webkit-font-smoothing:antialiased;line-height:1.9;letter-spacing:.06em;overflow-wrap:break-word}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -85,7 +87,7 @@ a{color:inherit}
   display:flex;align-items:center;gap:var(--s3);
   height:var(--menu-row);padding:0;   /* 段の高さは固定、文字は上下中央 */
   white-space:nowrap;min-width:0;
-  text-decoration:none;color:var(--c-ink);
+  text-decoration:none;color:var(--c-text);
   font-family:var(--font-big);font-weight:900;text-transform:uppercase;
   font-size:var(--menu-fs);letter-spacing:-.02em;line-height:.95;
   transition:color .45s var(--ease);
@@ -116,12 +118,12 @@ html.is-menu-open,body.is-menu-open{overflow:hidden;overscroll-behavior:none}
 /* 写真（仮枠・素材差し替え用） */
 .ph{position:relative;overflow:hidden;background:var(--c-soft);margin:0}
 .ph img{width:100%;height:100%;object-fit:cover}
-.ph-label{position:absolute;left:var(--s2);bottom:var(--s2);z-index:2;font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:var(--c-ink);background:var(--c-paper);padding:4px 8px}
+.ph-label{position:absolute;left:var(--s2);bottom:var(--s2);z-index:2;font-family:var(--font-small);font-weight:400;font-size:10px;letter-spacing:.1em;color:var(--c-text);background:var(--c-paper);padding:4px 8px}
 
 /* ---------- フッター ----------
  * 上部は白背景（CONTACT・3本の罫線）、下部の黒帯は © / VISITS / Instagram のみ */
-.site-footer{background:var(--c-paper);color:var(--c-ink);padding:var(--s7) var(--gutter) 0}
-.foot-contact{display:block;text-decoration:none;color:var(--c-ink)}
+.site-footer{background:var(--c-paper);color:var(--c-text);padding:var(--s7) var(--gutter) 0}
+.foot-contact{display:block;text-decoration:none;color:var(--c-text)}
 .foot-contact-main{display:block;white-space:nowrap;font-family:var(--font-big);font-weight:900;text-transform:uppercase;font-size:clamp(56px,11vw,168px);line-height:.95;letter-spacing:0;transition:color .4s var(--ease)}
 .foot-contact-sub{display:block;margin-top:var(--s2);font-family:var(--font-jp);font-weight:400;font-size:clamp(15px,1.8vw,20px);letter-spacing:.08em}
 .foot-contact:hover .foot-contact-main{color:var(--c-grey)}
@@ -206,13 +208,13 @@ p,.body-jp,.service-desc,.foot-body{word-break:normal;line-break:strict;overflow
   .site-header{height:var(--header-h);padding-bottom:12px;align-items:flex-end}
   .gnav{display:flex;align-items:flex-end;gap:clamp(16px,1.9vw,30px);margin-left:auto}
   .header-right,.site-menu{display:none}
-  .gi{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--c-ink);white-space:nowrap}  /* 英字と日本語は中央揃え */
+  .gi{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--c-text);white-space:nowrap}  /* 英字と日本語は中央揃え */
   .gi .en{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-big);font-weight:900;font-size:14.5px;line-height:1;letter-spacing:0;text-transform:uppercase;padding-bottom:4px;background:linear-gradient(var(--c-ink),var(--c-ink)) left bottom/0 1px no-repeat;transition:background-size .25s var(--ease),color .25s var(--ease)}
   .gi .en{align-items:flex-start;gap:3px}
   .gi .en .arrow{width:.9em;height:.9em;flex:none;margin:.12em 0 0;vertical-align:top}  /* 文字の右隣・矢印上端は文字上端（キャップ高）に合わせる */
-  .gi .jp{display:block;text-align:center;font-family:var(--font-jp);font-weight:400;font-size:10px;line-height:1;letter-spacing:.06em;color:#666;min-height:10px}
+  .gi .jp{display:block;text-align:center;font-family:var(--font-jp);font-weight:400;font-size:10px;line-height:1;letter-spacing:.06em;color:var(--c-text);min-height:10px}
   .gi:hover .en,.gi:focus-visible .en,.gi.is-current .en{background-size:100% 1px}
-  .gi:hover .en{color:var(--c-ink)}
+  .gi:hover .en{color:var(--c-text)}
   .gi-tap .en img{height:14.5px;width:auto}
   .gi-contact .jp{transform:translateX(-8px)}  /* お問い合わせ：矢印(幅.9em+隙間3px=約16px)を除いたCONTACTの文字幅の中央に合わせる */
   .gi:focus-visible{outline:2px solid var(--c-ink);outline-offset:4px}
@@ -221,9 +223,9 @@ p,.body-jp,.service-desc,.foot-body{word-break:normal;line-break:strict;overflow
   .header-right{display:flex}
   .menu-toggle{width:80px}
   .menu-toggle span:nth-child(1),.menu-toggle span:nth-child(2){left:auto;right:0}  /* 線はアイコン位置（右端）に固定 */
-  .menu-toggle .menu-label{display:block;position:absolute;left:0;top:50%;width:auto;height:auto;background:none;transition:none;transform:translateY(-50%);white-space:nowrap;font-family:var(--font-small);font-size:10px;line-height:1;letter-spacing:.14em;color:var(--c-ink)}
+  .menu-toggle .menu-label{display:block;position:absolute;left:0;top:50%;width:auto;height:auto;background:none;transition:none;transform:translateY(-50%);white-space:nowrap;font-family:var(--font-small);font-size:10px;line-height:1;letter-spacing:.14em;color:var(--c-text)}
 }
 
 /* スクランブル中だけ色変化（新ヘッダーの英字メニュー名・ロゴ下の文字のみ） */
 .site-header .gi .en>span,.site-header .tagline{transition:color .25s ease}
-.site-header .sc-on{color:#FF0066!important}
+.site-header .sc-on{color:var(--c-scramble)!important}
