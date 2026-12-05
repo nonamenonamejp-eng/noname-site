@@ -501,3 +501,8 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 .biz-grid{display:grid;grid-template-columns:repeat(3,max-content);column-gap:1.5em;justify-content:start}
 @media (max-width:600px){.biz-grid{column-gap:1em}}
 @media (max-width:380px){dl dd.biz-grid{column-gap:.4em;font-size:calc((100vw - 48px) / 24)}}
+
+/* 改行：携帯ではフレーズ単位で折り返し、行の長さを均等にする（孤立した「ます。」等を防ぐ） */
+@media (max-width:760px){
+  .page-sec p,.page-dark p,.page-sec li,.price-note,.sim-note,.page-sec dd{text-wrap:balance}
+}

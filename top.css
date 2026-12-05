@@ -134,3 +134,10 @@
   .service-desc{min-height:0}
   .section{padding:var(--s6) var(--gutter)}
 }
+
+/* 改行：フレーズ単位で折り返し、携帯では行の長さを均等に（孤立した「ます。」等を防ぐ） */
+.phr{display:inline-block}
+@media (max-width:760px){
+  .body-jp,.hero-intro small,.consult-list li,.jp-lead{text-wrap:balance}
+  br.pc{display:none}
+}
