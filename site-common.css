@@ -229,3 +229,9 @@ p,.body-jp,.service-desc,.foot-body{word-break:normal;line-break:strict;overflow
 /* スクランブル中だけ色変化（新ヘッダーの英字メニュー名・ロゴ下の文字のみ） */
 .site-header .gi .en>span,.site-header .tagline{transition:color .25s ease}
 .site-header .sc-on{color:var(--c-scramble)!important}
+
+/* 英字大見出しの重要単語：オレンジ。ほかの文字が表示された後に、遅れて浮き上がる */
+.hl{display:inline-block;color:var(--c-scramble);animation:hlRise 2s cubic-bezier(.25,.6,.3,1) var(--hl-d,.9s) both}
+.hero-title .hl{--hl-d:1.9s}
+@keyframes hlRise{from{opacity:0;filter:blur(.16em);transform:translateY(.12em)}60%{opacity:.85}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){ .hl{animation:none;opacity:1;filter:none;transform:none} }
