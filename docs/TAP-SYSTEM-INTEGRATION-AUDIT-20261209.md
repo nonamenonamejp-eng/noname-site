@@ -146,3 +146,16 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - これは未接続の開発アダプターであり、ADMIN Ver.0.10/MY STORES v04.3画面にはまだ組み込んでいない。ブラウザ実機・NFC・ネットワーク障害テストは未実施。mainへのmerge・deployなし。
 - 追加ファイル `docs/TAP-SUPABASE-SCHEMA-INVENTORY-20261209.md` はlive DEVの列・制約・index・function一覧を読み取り記録したもの。実行可能なmigrationやバックアップではない。
 - 追加ファイル `docs/TAP-SUPABASE-API-CONTRACT-20261209.md` はEdge Function actionとRPC署名の対応表。
+
+
+## 16. 2026-12-09 実装アダプターのモック検証
+- `tap-dev/js/tap-api.js` の実ソースを読み込み、mock fetch / mock storage / mock Supabase clientで13項目の振る舞いを検証。13/13 pass。
+- 検証項目：暗号学的トークン形式、store/list payload、holder token永続化、acquire payload、request tokenの通信前保存、通信不明時のpending保持、確定4xx時のpending破棄、二重pending拒否、confirm payloadと成功時破棄、cancel payloadと成功時破棄、入力形式検証、ADMIN session必須、非ADMIN拒否、ADMIN RPC呼び出し。
+- テストファイル `tap-dev/tests/tap-api.test.mjs` と `tap-dev/package.json` を追加。Node.js 20+ で `cd tap-dev && npm test` により再実行可能。
+- 上記13/13はこのセッションのV8実行環境でモック検証した結果。Node CLIでの `npm test` 実行、実ブラウザ、Supabase実接続、NFC、並列アクセス、Android/iPhone実機の検証は未実施。
+- `tap-dev/README.md` にDEV専用・secret key禁止・本番接続禁止条件を記載。
+
+## 17. 公式サイト側の更新との分離確認
+- 2026-12-09にmainは `4a2ce7835baf4ea070c7d242db0c430e1d95c9be` に進み、`site-common.css` の色指定変更1件が追加された。
+- TAP開発ブランチは当該mainより1 commit behind。compare結果では、開発ブランチの追加・変更ファイルは `docs/` と `tap-dev/` のみ。公式サイト6ページ、`site-common.css`、`tap/`、`tap.html` に変更差分なし。
+- 公式サイト側の変更は別担当が継続中のため、現段階でmainへのmerge/PR/公開はしない。統合が必要になった時点で最新mainを取り込み、変更対象を再確認する。
