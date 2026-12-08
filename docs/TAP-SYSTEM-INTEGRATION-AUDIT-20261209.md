@@ -39,24 +39,24 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 従って、既存静的サイトとSupabaseは、現時点で一体接続済みとは扱わない。
 
 ## 6. 画面ソースの基準（過去の作業履歴照合）
-- 直近の作業履歴では、MY STORESは `v04.3` が開発基準、ADMINは `v11.1` が引継ぎ時点の基準と記録されている。
-- 一方、今回アクセスできたGitHubの `noname-site` と `tap-dev-test` のmainには、ADMIN v11.1 / MY STORES v04.3の正式原本が含まれていない。
+- 直近の作業履歴では、MY STORESは `v04.3` が開発基準、ADMINは `Ver.0.10` が引継ぎ時点の基準と記録されている。
+- 一方、今回アクセスできたGitHubの `noname-site` と `tap-dev-test` のmainには、ADMIN Ver.0.10 / MY STORES v04.3の正式原本が含まれていない。
 - Library検索で確認できたADMIN HTMLは `tap_admin_v05(1).html`（Ver.0.5）までで、これは最新基準として扱わない。
 - MY STORESの旧試作 `tap_mystores_test_v02.html` と12月6日付 `index.html`（localStorageデモ）も存在するが、いずれもv04.3の正式原本とは確認できていない。
-- したがって、古い試作を誤って正式版として接続しない。v11.1 / v04.3の原本を回収してからAPIを接続する。
+- したがって、古い試作を誤って正式版として接続しない。Ver.0.10 / v04.3の原本を回収してからAPIを接続する。
 
 ## 7. 開発を止めないための確定ルール
 1. `noname-site/main` は正式な既存公開サイトのソースとして保全する。
 2. TAPの新機能は、既存カード導線と公開サイトを変更せず、別ディレクトリ/別環境で分離して開発する。
 3. Supabase `tap-dev` を新機能の正式データ基盤とし、D1試作を本番データ基盤にしない。
 4. CloudflareはTAP DEV TEST専用の試験環境として扱う。必要な操作はCloudflare Pagesの現状確認後に行い、正式サイトのGitHub Pages設定・DNSには触れない。
-5. ADMIN v11.1とMY STORES v04.3の正式原本を回収し、Supabase Edge FunctionのAPI契約と照合する。
+5. ADMIN Ver.0.10とMY STORES v04.3の正式原本を回収し、Supabase Edge FunctionのAPI契約と照合する。
 6. 既存GASの別プロジェクト/デプロイURLが確認できるまで、GASの置換や停止をしない。
 7. 本番公開、DNS変更、Workers/Pages設定変更、Supabase本番データ変更は事前承認を得る。
 
 ## 8. 次の作業
 - 既存Cloudflare Pagesの `tap-dev-test.pages.dev` を試験環境として使えるか、Dashboardでプロジェクト・Git連携・最新デプロイ・環境変数の存在を読み取り確認する。Secretsの値は記録・共有しない。
-- 正式ADMIN v11.1とMY STORES v04.3の原本を取得し、画面項目とSupabase Edge Function APIを対応付ける。
+- 正式ADMIN Ver.0.10とMY STORES v04.3の原本を取得し、画面項目とSupabase Edge Function APIを対応付ける。
 - Supabaseのmigration履歴が空のため、現行スキーマを再現可能なSQLとして整理する（作成と本番適用は分離）。
 - 分離した非公開プレビュー環境でのみ接続試験を行う。
 
@@ -137,3 +137,12 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 3. `tap-customer`のCORS `*` は公開カードからのブラウザ利用という要件との兼ね合いで設計する。Origin allowlistだけでは非ブラウザ攻撃を防げないため、rate limitと合わせて決める。
 4. `tap-admin` は単なる認証確認か、将来管理APIのgatewayとするかを決める。現時点で機能を増やさず、正式ADMIN画面の実装方式を確認してから統一する。
 5. これらの変更は作業ブランチ・DEV環境で設計・テストし、現行Supabase本番相当環境の関数は未変更のまま保護する。
+
+
+## 15. 2026-12-09 実装アダプター作成
+- 作業ブランチに `tap-dev/js/tap-api.js` を追加。Supabase `tap-customer` の7アクションとADMIN RPC群を呼び出す薄いクライアントアダプター。
+- 顧客側はholder tokenを端末内保存し、使用申請tokenをサーバー呼び出し前に保存して、通信結果が不明な場合に申請tokenを失わないようにした。承認tokenはリクエスト時だけ送信し保存しない。
+- ADMIN側は既存Supabase JSクライアントを受け取り、Authユーザー確認と `tap_check_admin` 後にADMIN RPCを呼ぶ。service_roleキーはブラウザに渡さない。
+- これは未接続の開発アダプターであり、ADMIN Ver.0.10/MY STORES v04.3画面にはまだ組み込んでいない。ブラウザ実機・NFC・ネットワーク障害テストは未実施。mainへのmerge・deployなし。
+- 追加ファイル `docs/TAP-SUPABASE-SCHEMA-INVENTORY-20261209.md` はlive DEVの列・制約・index・function一覧を読み取り記録したもの。実行可能なmigrationやバックアップではない。
+- 追加ファイル `docs/TAP-SUPABASE-API-CONTRACT-20261209.md` はEdge Function actionとRPC署名の対応表。
