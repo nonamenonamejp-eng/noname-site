@@ -100,3 +100,40 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - `tap_customer_request` は対象発行特典をFOR UPDATEし、店舗有効性を確認してから使用申請する。
 - ただし、`tap_customer_confirm` と内部 `tap_private.confirm_use` の全分岐、期限、店舗一致、リクエスト状態、トークン比較、二重確定の原子性は未監査。現段階で「使用確定の安全性検証済み」としない。
 - `public.rls_auto_enable()` はCREATE TABLE等を検知してpublic schemaの新規テーブルにRLSを有効化するevent trigger function。Advisorの警告は出ているが、実際の公開RPCとして呼び出せるかは別途権限・トリガー設定を確認する。未変更。
+
+
+## 13. 2026-12-09 追加確認：顧客利用フローのDBロジック詳細
+### 使用申請
+`tap_private.request_use` は以下を実施：
+- holder hashの形式（64桁hex）を検証。
+- 対象issued_benefitをholder hashとIDで検索しFOR UPDATE。
+- used_at、valid_from、valid_untilを検証。
+- 期限切れpendingをexpiredへ変更。
+- 新しいpending requestを作成し、有効期限を最大5分（特典期限が先なら特典期限まで）に設定。
+- `one_pending_request` の部分ユニークインデックスが同一issued benefitのpending重複を防ぐ。
+- issued_benefit行のロックにより、同じ特典の同時申請を直列化する。
+
+### 使用確定
+`tap_private.confirm_use` は以下を実施：
+- holder hash一致のissued_benefitをFOR UPDATE。
+- 同じissued benefit・request hash・pending状態のrequestをFOR UPDATE。
+- 同じ店舗に属し、kind=approval、activeな承認カードとactiveな店舗をtoken hashで照合しFOR SHARE。
+- used_at未設定、valid_from到達済み、valid_until未超過、request expires_at未超過を確認。
+- 同一トランザクション内でissued_benefits.used_at、request.status='confirmed'、confirmed_at、approval_card_idを更新し、audit_logsへ記録。
+- issued_benefit行ロックとpending request状態確認により、同じ発行特典の二重確定はDB上で直列化・拒否される構造。
+- 以上は関数定義の静的確認であり、並列負荷試験や実機試験を通過したという意味ではない。
+
+### 追加確認事項
+- `tap_customer_request` wrapperはissued_benefitのholder hash確認後、店舗activeを確認し、内部request_useを呼ぶ。
+- `tap_customer_confirm` wrapperは内部confirm_useを呼ぶ。店舗一致・承認カード有効性・期限確認は内部関数に存在。
+- 顧客Edge Functionは64桁hexのholder/request/approval tokenを受け取りSHA-256 hash化してからRPCへ渡す。生トークンはDBへ渡さない。
+- `tap-customer` Edge Functionは公開POST、CORS `Access-Control-Allow-Origin: *`、body上限4096 bytes。actionはstore/list/mine/acquire/request/cancel/confirmに限定。
+- 取得したEdge FunctionソースにはIP/カード単位のrate limit、濫用検知、Origin allowlist、retry/backoff制御が見当たらない。NFCカード番号・公開APIの推測/連打対策が不足する可能性がある。これは現時点で攻撃や漏えいが起きた証拠ではない。
+- `tap-admin` Edge FunctionはBearer JWTとadmin membershipを検証してrole=adminを返す認証確認エンドポイントであり、取得したv4ソース内に管理CRUDのルーティングはない。管理CRUDは公開schemaのSECURITY DEFINER RPCを別途呼び出す設計と見られる。正式ADMIN画面の接続コードで実際の呼び出し経路を確認する必要がある。
+
+## 14. 実装判断（次工程）
+1. DBの使用申請・確定ロジックは静的コード上、二重確定を防ぐ行ロックと状態遷移が実装されている。直ちに書き換える必要はない。
+2. 本番前の最優先セキュリティ改善候補は顧客Edge Functionのrate limitと濫用防止。カード番号やtokenの推測を前提とした負荷・列挙テストを分離環境で実施する。
+3. `tap-customer`のCORS `*` は公開カードからのブラウザ利用という要件との兼ね合いで設計する。Origin allowlistだけでは非ブラウザ攻撃を防げないため、rate limitと合わせて決める。
+4. `tap-admin` は単なる認証確認か、将来管理APIのgatewayとするかを決める。現時点で機能を増やさず、正式ADMIN画面の実装方式を確認してから統一する。
+5. これらの変更は作業ブランチ・DEV環境で設計・テストし、現行Supabase本番相当環境の関数は未変更のまま保護する。
