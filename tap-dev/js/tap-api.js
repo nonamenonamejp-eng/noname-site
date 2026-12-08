@@ -139,21 +139,32 @@ export function createTapCustomerApi({
     async requestUse(issuedId) {
       assertUuid(issuedId, "issued benefit id");
       const existing = readPending();
-      if (existing && existing.issued_id === issuedId) {
-        throw new Error("A use request is already pending for this benefit");
+      if (existing) {
+        throw new Error("A use request is already pending; confirm or cancel it first");
       }
       const requestToken = randomToken();
-      const data = await call("request", {
-        issued_id: issuedId,
-        holder_token: holderToken(),
-        request_token: requestToken,
-      });
-      storage.setItem(PENDING_KEY, JSON.stringify({
+      const pending = {
         issued_id: issuedId,
         request_token: requestToken,
         created_at: now(),
-      }));
-      return data;
+      };
+      // Persist before the network call so a successful server-side request
+      // is not orphaned if the browser loses the response or navigation occurs.
+      storage.setItem(PENDING_KEY, JSON.stringify(pending));
+      try {
+        return await call("request", {
+          issued_id: issuedId,
+          holder_token: holderToken(),
+          request_token: requestToken,
+        });
+      } catch (error) {
+        // Keep the token only when the result is ambiguous (network/5xx).
+        // A definite client/conflict response did not create a usable request.
+        if (Number.isInteger(error?.status) && error.status < 500) {
+          storage.removeItem(PENDING_KEY);
+        }
+        throw error;
+      }
     },
 
     async cancelUse() {
