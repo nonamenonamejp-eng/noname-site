@@ -90,3 +90,13 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - 未完了：Cloudflare Dashboardの現状確認、既存GASの実体・計測仕様確認、正式画面とAPIの接続、端末実機テスト。
 - よって「Supabase接続済み」「TAP全体統合済み」とは表現しない。Supabaseプロジェクトと関数が存在すること、管理画面・顧客画面がまだ接続されていないことを分けて扱う。
 - 次に着手するのは、SQL migrationの再現可能なスナップショット作成（GitHub作業ブランチ内に保存。DB適用はしない）と、全RPCの認可/原子的使用確定ロジック監査。正式画面ソースがない限りUI統合は進めない。
+
+
+## 12. RPC権限・使用確定ロジックの一次確認
+- 公開schemaの管理RPC 16件はSECURITY DEFINER、EXECUTEはauthenticatedに付与、anonには付与なし。取得した定義を横断検索した範囲では、全管理RPCに `tap_private.is_admin()` の認可チェックが含まれる。
+- 顧客RPC 7件はanon/authenticatedに直接EXECUTE権限なし。顧客Edge Functionからservice_roleで呼び出す構成。
+- `tap_private.is_admin()` は `auth.uid()` と `tap_private.admin_users` の照合。
+- 承認カード発行・再発行は32byte乱数トークンを生成し、DBにはSHA-256ハッシュを保存。再発行時は旧カードを無効化し、履歴を記録する実装を確認。
+- `tap_customer_request` は対象発行特典をFOR UPDATEし、店舗有効性を確認してから使用申請する。
+- ただし、`tap_customer_confirm` と内部 `tap_private.confirm_use` の全分岐、期限、店舗一致、リクエスト状態、トークン比較、二重確定の原子性は未監査。現段階で「使用確定の安全性検証済み」としない。
+- `public.rls_auto_enable()` はCREATE TABLE等を検知してpublic schemaの新規テーブルにRLSを有効化するevent trigger function。Advisorの警告は出ているが、実際の公開RPCとして呼び出せるかは別途権限・トリガー設定を確認する。未変更。
