@@ -1,0 +1,227 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createTapCustomerApi,
+  createTapAdminApi,
+  randomToken,
+} from "../js/tap-api.js";
+
+const UUID = "123e4567-e89b-42d3-a456-426614174000";
+const TOKEN = "a".repeat(64);
+const APPROVAL = "b".repeat(64);
+
+function memoryStorage(seed = {}) {
+  const data = new Map(Object.entries(seed));
+  return {
+    getItem: (key) => data.has(key) ? data.get(key) : null,
+    setItem: (key, value) => data.set(key, String(value)),
+    removeItem: (key) => data.delete(key),
+    dump: () => Object.fromEntries(data),
+  };
+}
+
+function response(status, body) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  };
+}
+
+function customerApi({ storage = memoryStorage(), fetchImpl, now } = {}) {
+  return createTapCustomerApi({
+    supabaseUrl: "https://example.supabase.co/",
+    publishableKey: "public-test-key",
+    storage,
+    fetchImpl,
+    now,
+  });
+}
+
+test("randomToken returns a 64-character lowercase hex token", () => {
+  const token = randomToken();
+  assert.match(token, /^[0-9a-f]{64}$/);
+});
+
+test("customer store/list calls use the documented action payload", async () => {
+  const calls = [];
+  const api = customerApi({
+    fetchImpl: async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return response(200, { ok: true, data: { active: true } });
+    },
+  });
+  await api.getStore("CARD_01");
+  await api.listBenefits("CARD_01");
+  assert.deepEqual(calls, [
+    { action: "store", card: "CARD_01" },
+    { action: "list", card: "CARD_01" },
+  ]);
+});
+
+test("holder token persists across API instances using the same storage", () => {
+  const storage = memoryStorage();
+  const first = customerApi({ storage, fetchImpl: async () => response(200, { data: null }) });
+  const second = customerApi({ storage, fetchImpl: async () => response(200, { data: null }) });
+  const a = first.getHolderToken();
+  const b = second.getHolderToken();
+  assert.equal(a, b);
+  assert.match(a, /^[0-9a-f]{64}$/);
+});
+
+test("acquire sends the holder token and validates card/benefit IDs", async () => {
+  const calls = [];
+  const api = customerApi({
+    fetchImpl: async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return response(200, { ok: true, data: { issued_id: UUID } });
+    },
+  });
+  await api.acquireBenefit("CARD_01", UUID);
+  assert.equal(calls[0].action, "acquire");
+  assert.equal(calls[0].card, "CARD_01");
+  assert.equal(calls[0].benefit_id, UUID);
+  assert.match(calls[0].holder_token, /^[0-9a-f]{64}$/);
+  await assert.rejects(() => api.acquireBenefit("bad card", UUID), /Invalid card/);
+  await assert.rejects(() => api.acquireBenefit("CARD_01", "not-a-uuid"), /Invalid benefit id/);
+});
+
+test("request persists token before fetch and retains it after ambiguous network failure", async () => {
+  const storage = memoryStorage();
+  let observedBeforeFetch = false;
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => {
+      observedBeforeFetch = Boolean(storage.getItem("tap_pending_use_v1"));
+      throw new TypeError("network lost");
+    },
+    now: () => 1000,
+  });
+  await assert.rejects(() => api.requestUse(UUID), /network lost/);
+  assert.equal(observedBeforeFetch, true);
+  const pending = JSON.parse(storage.getItem("tap_pending_use_v1"));
+  assert.equal(pending.issued_id, UUID);
+  assert.match(pending.request_token, /^[0-9a-f]{64}$/);
+  assert.equal(api.getPendingUse().request_token, pending.request_token);
+});
+
+test("request refuses to create a second pending request", async () => {
+  const storage = memoryStorage({
+    tap_pending_use_v1: JSON.stringify({
+      issued_id: UUID,
+      request_token: TOKEN,
+      created_at: 1000,
+    }),
+  });
+  let calls = 0;
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => {
+      calls++;
+      return response(200, { data: null });
+    },
+    now: () => 1100,
+  });
+  await assert.rejects(() => api.requestUse(UUID), /already pending/);
+  assert.equal(calls, 0);
+});
+
+test("definite 4xx request failure clears pending token", async () => {
+  const storage = memoryStorage();
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => response(409, { error: "Unavailable" }),
+    now: () => 1000,
+  });
+  await assert.rejects(() => api.requestUse(UUID), /Unavailable/);
+  assert.equal(storage.getItem("tap_pending_use_v1"), null);
+});
+
+test("confirm sends approval token and clears pending only after success", async () => {
+  const storage = memoryStorage({
+    tap_pending_use_v1: JSON.stringify({
+      issued_id: UUID,
+      request_token: TOKEN,
+      created_at: 1000,
+    }),
+  });
+  let sent;
+  const api = customerApi({
+    storage,
+    fetchImpl: async (_url, init) => {
+      sent = JSON.parse(init.body);
+      return response(200, { ok: true, data: { confirmed: true } });
+    },
+    now: () => 1100,
+  });
+  const result = await api.confirmUse(APPROVAL);
+  assert.equal(result.confirmed, true);
+  assert.equal(sent.action, "confirm");
+  assert.equal(sent.issued_id, UUID);
+  assert.equal(sent.request_token, TOKEN);
+  assert.equal(sent.approval_token, APPROVAL);
+  assert.equal(storage.getItem("tap_pending_use_v1"), null);
+});
+
+test("cancel sends the pending tokens and clears state after success", async () => {
+  const storage = memoryStorage({
+    tap_pending_use_v1: JSON.stringify({
+      issued_id: UUID,
+      request_token: TOKEN,
+      created_at: 1000,
+    }),
+  });
+  let sent;
+  const api = customerApi({
+    storage,
+    fetchImpl: async (_url, init) => {
+      sent = JSON.parse(init.body);
+      return response(200, { ok: true, data: true });
+    },
+    now: () => 1100,
+  });
+  await api.cancelUse();
+  assert.equal(sent.action, "cancel");
+  assert.equal(sent.request_token, TOKEN);
+  assert.equal(storage.getItem("tap_pending_use_v1"), null);
+});
+
+test("admin adapter requires authenticated user and admin RPC before use", async () => {
+  const calls = [];
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: "user-1" } }, error: null }) },
+    rpc: async (name, args) => {
+      calls.push({ name, args });
+      return { data: name === "tap_check_admin" ? true : UUID, error: null };
+    },
+  };
+  const api = createTapAdminApi(client);
+  const user = await api.requireAdmin();
+  assert.equal(user.id, "user-1");
+  await api.createStore("Shop", "CARD_01", "https://example.com/");
+  assert.deepEqual(calls, [
+    { name: "tap_check_admin", args: {} },
+    {
+      name: "tap_admin_create_store",
+      args: {
+        p_name: "Shop",
+        p_card_number: "CARD_01",
+        p_destination_url: "https://example.com/",
+      },
+    },
+  ]);
+});
+
+test("admin adapter rejects missing user or non-admin role", async () => {
+  const noUser = createTapAdminApi({
+    auth: { getUser: async () => ({ data: { user: null }, error: null }) },
+    rpc: async () => ({ data: false, error: null }),
+  });
+  await assert.rejects(() => noUser.requireAdmin(), /Admin sign-in required/);
+
+  const notAdmin = createTapAdminApi({
+    auth: { getUser: async () => ({ data: { user: { id: "user-2" } }, error: null }) },
+    rpc: async () => ({ data: false, error: null }),
+  });
+  await assert.rejects(() => notAdmin.requireAdmin(), /Admin permission required/);
+});
