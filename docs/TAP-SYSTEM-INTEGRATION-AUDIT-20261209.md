@@ -68,3 +68,25 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - GAS変更
 - カード番号/転送先変更
 - 課金・契約
+
+
+## 10. 2026-12-09 追加確認：Supabase実環境の読み取り監査
+対象project：`tap-dev`（ref `qookafopsvbpmgebpdge`）
+- Project status：`ACTIVE_HEALTHY`、region `ap-northeast-1`。
+- Edge Functions：`tap-admin` ACTIVE v4、`tap-customer` ACTIVE v2。両方とも `verify_jwt=false`。tap-adminは関数内でBearer tokenを `auth.getUser` に検証し、admin membershipを確認している。tap-customerは入力検証後、service role keyで許可されたRPCだけを呼ぶ構成。
+- `tap_private` に stores、cards、benefits、issued_benefits、use_requests、access_daily、audit_logs、admin_users の8テーブルを確認。RLSは全テーブルで有効。
+- `tap_private` のRLS policyは0件。これはRLS有効＋policyなしの状態であり、通常のAPI経由アクセスは拒否される構成。ただしSECURITY DEFINER関数の内部認可とEXECUTE権限が実際の境界になるため、関数単位の監査が必要。
+- Supabase migration履歴は空（0件）。現在のスキーマがMigration管理されていないため、再現・復旧可能性に問題がある。
+- 公開schemaにある `tap_admin_*` RPC群はSECURITY DEFINERかつauthenticatedにEXECUTE権限あり。主要な管理操作関数には `tap_private.is_admin()` の確認が含まれていることを一部関数定義で確認。ただし全RPCの認可・引数検証・例外処理を個別監査する必要がある。
+- Supabase Security Advisor：`public.rls_auto_enable()` がanon/authenticatedから実行可能なSECURITY DEFINERとして警告。管理RPC群にもauthenticated実行可能なSECURITY DEFINER警告。RLS未設定ではなく、関数公開範囲・実装の検証が論点。
+- 追加警告：漏洩パスワード保護が無効。外部公開前にAuth設定の検討が必要。
+- パフォーマンス警告：5つの外部キーにカバリングインデックスがない。初期段階では優先度は低いが、アクセス増加前に整理する。
+- 既存Edge Functionのソースを読み取り取得。コードの公開・変更・再デプロイはしていない。
+- DBへの書き込み、migration適用、Function更新、Auth設定変更は一切していない。
+
+## 11. 2026-12-09時点の進捗と判断
+- 完了：GitHub main現状確認、専用作業ブランチ作成、監査メモを作業ブランチにcommit、Supabase project・schema・RLS・RPC・Edge Functionの読み取り監査。
+- 未完了：ADMIN Ver.0.10原本とMY STORES正式最新版のソース回収。検索で確認できたMY STORESは旧試作のみ、ADMINはVer.0.5のみで、正式基準版の原本を今回のLibrary/Project検索では発見できなかった。
+- 未完了：Cloudflare Dashboardの現状確認、既存GASの実体・計測仕様確認、正式画面とAPIの接続、端末実機テスト。
+- よって「Supabase接続済み」「TAP全体統合済み」とは表現しない。Supabaseプロジェクトと関数が存在すること、管理画面・顧客画面がまだ接続されていないことを分けて扱う。
+- 次に着手するのは、SQL migrationの再現可能なスナップショット作成（GitHub作業ブランチ内に保存。DB適用はしない）と、全RPCの認可/原子的使用確定ロジック監査。正式画面ソースがない限りUI統合は進めない。
