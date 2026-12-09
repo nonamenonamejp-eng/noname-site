@@ -416,3 +416,62 @@ test("each ADMIN CRUD call rechecks current authenticated user", async () => {
     "tap_check_admin", "tap_admin_list_stores",
   ]);
 });
+
+
+test("all remaining ADMIN methods map to the documented RPC contract", async () => {
+  const storeId = UUID;
+  const cardId = "223e4567-e89b-42d3-a456-426614174001";
+  const benefitId = "323e4567-e89b-42d3-a456-426614174002";
+  const calls = [];
+  const api = createTapAdminApi({
+    auth: { getUser: async () => ({ data: { user: { id: "admin-user" } }, error: null }) },
+    rpc: async (name, args) => {
+      calls.push({ name, args });
+      return { data: name === "tap_check_admin" ? true : [], error: null };
+    },
+  });
+
+  await api.listStores();
+  await api.updateStore(storeId, "Updated Shop");
+  await api.setStoreActive(storeId, false);
+  await api.addCard(storeId, "CARD_02", "https://example.com/next");
+  await api.updateCard(cardId, "https://example.com/updated");
+  await api.setCardActive(cardId, true);
+  await api.listBenefits(storeId);
+  await api.updateBenefit({
+    benefitId, title: "Updated benefit",
+    distributionStart: "2026-12-10T00:00:00+09:00",
+    distributionEnd: null, useStart: null,
+    validityMode: "fixed", validityDays: null,
+    useEnd: "2027-01-10T23:59:59+09:00",
+  });
+  await api.deleteBenefit(benefitId);
+  await api.setBenefitStatus(benefitId, "pause");
+  await api.issueApprovalCard(storeId);
+  await api.reissueApprovalCard(storeId, cardId);
+  await api.stopApprovalCard(storeId, cardId);
+
+  const businessCalls = calls.filter((call) => call.name !== "tap_check_admin");
+  assert.deepEqual(businessCalls, [
+    { name: "tap_admin_list_stores", args: {} },
+    { name: "tap_admin_update_store", args: { p_store_id: storeId, p_name: "Updated Shop" } },
+    { name: "tap_admin_set_store_active", args: { p_store_id: storeId, p_active: false } },
+    { name: "tap_admin_add_card", args: { p_store_id: storeId, p_card_number: "CARD_02", p_destination_url: "https://example.com/next" } },
+    { name: "tap_admin_update_card", args: { p_card_id: cardId, p_destination_url: "https://example.com/updated" } },
+    { name: "tap_admin_set_card_active", args: { p_card_id: cardId, p_active: true } },
+    { name: "tap_admin_list_benefits", args: { p_store_id: storeId } },
+    { name: "tap_admin_update_benefit", args: {
+      p_benefit_id: benefitId, p_title: "Updated benefit",
+      p_distribution_start: "2026-12-10T00:00:00+09:00",
+      p_distribution_end: null, p_use_start: null,
+      p_validity_mode: "fixed", p_validity_days: null,
+      p_use_end: "2027-01-10T23:59:59+09:00",
+    } },
+    { name: "tap_admin_delete_benefit", args: { p_benefit_id: benefitId } },
+    { name: "tap_admin_set_benefit_status", args: { p_benefit_id: benefitId, p_action: "pause" } },
+    { name: "tap_admin_issue_approval_card", args: { p_store_id: storeId } },
+    { name: "tap_admin_reissue_approval_card", args: { p_store_id: storeId, p_expected_card_id: cardId } },
+    { name: "tap_admin_stop_approval_card", args: { p_store_id: storeId, p_card_id: cardId } },
+  ]);
+  assert.equal(calls.filter((call) => call.name === "tap_check_admin").length, 13);
+});
