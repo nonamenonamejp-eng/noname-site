@@ -176,3 +176,12 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - 詳細を `tap-dev/SECURITY-LINTER-REVIEW.md` に記録。
 - この監査中、Supabase DB/Edge Functions/Auth、Cloudflare、DNS、GAS、本番カードは未変更。
 - GitHub mainは `4a2ce7835baf4ea070c7d242db0c430e1d95c9be`。開発ブランチは公式サイト側変更1 commit分behind。compare結果の開発ブランチ差分は `docs/` と `tap-dev/` のみで、公式サイト6ページ、`site-common.css`、`tap/`、`tap.html` には差分なし。mainへのmerge/PRは未実施。
+
+
+## 20. 2026-12-09 GitHub ActionsによるNode.jsテスト実行
+- `.github/workflows/tap-dev-tests.yml` を開発ブランチに追加。対象は `work/tap-supabase-integration-audit` の `tap-dev/**` のpushと、`tap-dev/**` を含むpull_request。
+- GitHub Actions run #1（48209600113）：success。
+- 追加で顧客側6ケース（mine token、pending期限切れ、approval token入力検証、壊れたJSON応答）およびADMIN側2ケース（benefit RPC引数マッピング、RPC error伝播）を追加し、テストを11件から17件へ拡張。
+- GitHub Actions run #2（48209770462）：success。Node.js 20環境で `npm test` 完了。ローカルV8でのモック確認に加え、GitHub-hosted runner上でテストスイートが実行できることを確認。
+- これはmock単体テストの成功であり、実Supabaseへの接続、実アカウント権限、NFC、ブラウザ・端末、同時アクセス、負荷試験を通過した意味ではない。
+- GitHub Actions workflowは開発ブランチにのみ追加。mainへのmerge/PR、GitHub Pages公開、本番反映なし。
