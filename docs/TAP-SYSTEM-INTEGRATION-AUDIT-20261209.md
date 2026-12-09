@@ -211,3 +211,11 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - 対応案 `tap-dev/proposals/2026-12-09-request-use-idempotency.sql` を作成。既存の同じtoken・同じissued benefit・有効pendingを返し、期限切れ/取消/確定済みtokenの再利用は拒否する設計。
 - SQLは提案のみ。Supabaseに適用していない。別DEVプロジェクトの合成データで同一token再送・異なるtoken競合・期限切れ・取消済み・別特典token再利用を検証するまで適用禁止。
 - confirm応答喪失後は同じconfirmを再送するとpendingがなく拒否されるため、顧客UIは `mine` でサーバー状態を再取得し、used状態なら確定済みと表示する必要がある。MY STORES統合時の必須仕様として記録。
+
+
+## 24. 2026-12-09 ADMIN全RPCマッピングの自動テスト
+- ADMIN CRUD adapterの全15 RPCについて、名称・引数マッピングを照合するテストを追加（createStore/createBenefitは既存テストで検証、残り13メソッドを一括検証）。
+- ADMIN操作ごとに `getUser()` と `tap_check_admin` が再実行されること、非adminはCRUD RPCへ到達しないことを含め、GitHub Actions run #8（48234230715）がsuccess。
+- テスト総数は23件。Node.js 20のGitHub-hosted runnerで `npm test` 完了。
+- これはモックによる契約テスト。実ユーザーJWT、実Supabase RPCの認可・CRUD、NFC/実機、負荷・同時アクセス検証は未実施。
+- ADMIN adapterの変更は `tap-dev/js/tap-api.js` のみ。DB関数・権限・Auth設定は未変更。
