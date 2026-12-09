@@ -222,29 +222,36 @@ export function createTapAdminApi(supabaseClient) {
     return data.user;
   }
 
+  // Gate every ADMIN operation with a fresh session + role check.
+  // Database RPCs retain their own is_admin() checks as the final authority.
+  async function adminRpc(name, args = {}) {
+    await requireAdmin();
+    return rpc(name, args);
+  }
+
   return Object.freeze({
     requireAdmin,
-    listStores: () => rpc("tap_admin_list_stores"),
+    listStores: () => adminRpc("tap_admin_list_stores"),
     createStore: (name, cardNumber, destinationUrl) =>
-      rpc("tap_admin_create_store", {
+      adminRpc("tap_admin_create_store", {
         p_name: name, p_card_number: cardNumber, p_destination_url: destinationUrl,
       }),
     updateStore: (storeId, name) =>
-      rpc("tap_admin_update_store", { p_store_id: storeId, p_name: name }),
+      adminRpc("tap_admin_update_store", { p_store_id: storeId, p_name: name }),
     setStoreActive: (storeId, active) =>
-      rpc("tap_admin_set_store_active", { p_store_id: storeId, p_active: !!active }),
+      adminRpc("tap_admin_set_store_active", { p_store_id: storeId, p_active: !!active }),
     addCard: (storeId, cardNumber, destinationUrl) =>
-      rpc("tap_admin_add_card", {
+      adminRpc("tap_admin_add_card", {
         p_store_id: storeId, p_card_number: cardNumber, p_destination_url: destinationUrl,
       }),
     updateCard: (cardId, destinationUrl) =>
-      rpc("tap_admin_update_card", { p_card_id: cardId, p_destination_url: destinationUrl }),
+      adminRpc("tap_admin_update_card", { p_card_id: cardId, p_destination_url: destinationUrl }),
     setCardActive: (cardId, active) =>
-      rpc("tap_admin_set_card_active", { p_card_id: cardId, p_active: !!active }),
+      adminRpc("tap_admin_set_card_active", { p_card_id: cardId, p_active: !!active }),
     listBenefits: (storeId) =>
-      rpc("tap_admin_list_benefits", { p_store_id: storeId }),
+      adminRpc("tap_admin_list_benefits", { p_store_id: storeId }),
     createBenefit: (input) =>
-      rpc("tap_admin_create_benefit", {
+      adminRpc("tap_admin_create_benefit", {
         p_store_id: input.storeId,
         p_title: input.title,
         p_distribution_start: input.distributionStart,
@@ -255,7 +262,7 @@ export function createTapAdminApi(supabaseClient) {
         p_use_end: input.useEnd ?? null,
       }),
     updateBenefit: (input) =>
-      rpc("tap_admin_update_benefit", {
+      adminRpc("tap_admin_update_benefit", {
         p_benefit_id: input.benefitId,
         p_title: input.title,
         p_distribution_start: input.distributionStart,
@@ -266,16 +273,16 @@ export function createTapAdminApi(supabaseClient) {
         p_use_end: input.useEnd ?? null,
       }),
     deleteBenefit: (benefitId) =>
-      rpc("tap_admin_delete_benefit", { p_benefit_id: benefitId }),
+      adminRpc("tap_admin_delete_benefit", { p_benefit_id: benefitId }),
     setBenefitStatus: (benefitId, action) =>
-      rpc("tap_admin_set_benefit_status", { p_benefit_id: benefitId, p_action: action }),
+      adminRpc("tap_admin_set_benefit_status", { p_benefit_id: benefitId, p_action: action }),
     issueApprovalCard: (storeId) =>
-      rpc("tap_admin_issue_approval_card", { p_store_id: storeId }),
+      adminRpc("tap_admin_issue_approval_card", { p_store_id: storeId }),
     reissueApprovalCard: (storeId, expectedCardId) =>
-      rpc("tap_admin_reissue_approval_card", {
+      adminRpc("tap_admin_reissue_approval_card", {
         p_store_id: storeId, p_expected_card_id: expectedCardId,
       }),
     stopApprovalCard: (storeId, cardId) =>
-      rpc("tap_admin_stop_approval_card", { p_store_id: storeId, p_card_id: cardId }),
+      adminRpc("tap_admin_stop_approval_card", { p_store_id: storeId, p_card_id: cardId }),
   });
 }
