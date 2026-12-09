@@ -331,3 +331,51 @@ test("ADMIN RPC errors are propagated without being swallowed", async () => {
   });
   await assert.rejects(() => api.listStores(), /permission denied/);
 });
+
+
+test("server 5xx keeps pending token for reconciliation", async () => {
+  const storage = memoryStorage();
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => response(500, { error: "Operation failed" }),
+    now: () => 1000,
+  });
+  await assert.rejects(() => api.requestUse(UUID), /Operation failed/);
+  const pending = JSON.parse(storage.getItem("tap_pending_use_v1"));
+  assert.equal(pending.issued_id, UUID);
+  assert.match(pending.request_token, /^[0-9a-f]{64}$/);
+});
+
+test("failed cancellation retains pending token", async () => {
+  const storage = memoryStorage({
+    tap_pending_use_v1: JSON.stringify({
+      issued_id: UUID,
+      request_token: TOKEN,
+      created_at: 1000,
+    }),
+  });
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => response(409, { error: "No pending request" }),
+    now: () => 1100,
+  });
+  await assert.rejects(() => api.cancelUse(), /No pending request/);
+  assert.notEqual(storage.getItem("tap_pending_use_v1"), null);
+});
+
+test("failed confirmation retains pending token for retry/status check", async () => {
+  const storage = memoryStorage({
+    tap_pending_use_v1: JSON.stringify({
+      issued_id: UUID,
+      request_token: TOKEN,
+      created_at: 1000,
+    }),
+  });
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => response(500, { error: "Operation failed" }),
+    now: () => 1100,
+  });
+  await assert.rejects(() => api.confirmUse(APPROVAL), /Operation failed/);
+  assert.notEqual(storage.getItem("tap_pending_use_v1"), null);
+});
