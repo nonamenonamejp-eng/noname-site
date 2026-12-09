@@ -225,3 +225,109 @@ test("admin adapter rejects missing user or non-admin role", async () => {
   });
   await assert.rejects(() => notAdmin.requireAdmin(), /Admin permission required/);
 });
+
+
+test("mine uses the persisted holder token", async () => {
+  const storage = memoryStorage();
+  let sent;
+  const api = customerApi({
+    storage,
+    fetchImpl: async (_url, init) => {
+      sent = JSON.parse(init.body);
+      return response(200, { ok: true, data: [] });
+    },
+  });
+  await api.listMyBenefits();
+  assert.equal(sent.action, "mine");
+  assert.match(sent.holder_token, /^[0-9a-f]{64}$/);
+  assert.equal(sent.holder_token, api.getHolderToken());
+});
+
+test("expired pending request is removed locally", async () => {
+  const storage = memoryStorage({
+    tap_pending_use_v1: JSON.stringify({
+      issued_id: UUID,
+      request_token: TOKEN,
+      created_at: 1000,
+    }),
+  });
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => response(200, { ok: true, data: null }),
+    now: () => 1000 + 5 * 60 * 1000 + 1,
+  });
+  assert.equal(api.getPendingUse(), null);
+  assert.equal(storage.getItem("tap_pending_use_v1"), null);
+});
+
+test("invalid approval token is rejected before network call", async () => {
+  const storage = memoryStorage({
+    tap_pending_use_v1: JSON.stringify({
+      issued_id: UUID,
+      request_token: TOKEN,
+      created_at: 1000,
+    }),
+  });
+  let calls = 0;
+  const api = customerApi({
+    storage,
+    fetchImpl: async () => {
+      calls++;
+      return response(200, { ok: true, data: true });
+    },
+    now: () => 1100,
+  });
+  await assert.rejects(() => api.confirmUse("not-a-token"), /Invalid approval token/);
+  assert.equal(calls, 0);
+  assert.notEqual(storage.getItem("tap_pending_use_v1"), null);
+});
+
+test("unreadable API response returns a controlled error", async () => {
+  const api = customerApi({
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => { throw new Error("invalid JSON"); },
+    }),
+  });
+  await assert.rejects(() => api.getStore("CARD_01"), /unreadable response/);
+});
+
+test("ADMIN benefit fields map to the database RPC contract", async () => {
+  let call;
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: "admin-1" } }, error: null }) },
+    rpc: async (name, args) => {
+      call = { name, args };
+      return { data: true, error: null };
+    },
+  };
+  const api = createTapAdminApi(client);
+  await api.createBenefit({
+    storeId: UUID,
+    title: "Welcome benefit",
+    distributionStart: "2026-12-10T00:00:00+09:00",
+    validityMode: "days",
+    validityDays: 30,
+  });
+  assert.equal(call.name, "tap_admin_create_benefit");
+  assert.deepEqual(call.args, {
+    p_store_id: UUID,
+    p_title: "Welcome benefit",
+    p_distribution_start: "2026-12-10T00:00:00+09:00",
+    p_distribution_end: null,
+    p_use_start: null,
+    p_validity_mode: "days",
+    p_validity_days: 30,
+    p_use_end: null,
+  });
+});
+
+test("ADMIN RPC errors are propagated without being swallowed", async () => {
+  const expected = new Error("permission denied");
+  const api = createTapAdminApi({
+    auth: { getUser: async () => ({ data: { user: { id: "admin-1" } }, error: null }) },
+    rpc: async () => ({ data: null, error: expected }),
+  });
+  await assert.rejects(() => api.listStores(), /permission denied/);
+});
