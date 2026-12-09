@@ -195,3 +195,19 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - GitHub Actions run #3（48209964056）：success。Node.js 20で全20テスト成功。
 - run #1（48209600113）success、run #2（48209770462）success、run #3（48209964056）success。
 - ここまでの20件はmock単体テスト。実Edge Functionへの実HTTPアクセス、実JWT、実Supabase DB、端末/NFC、競合負荷試験は未実施。
+
+
+## 22. 2026-12-09 ADMIN操作ごとの認可ゲート強化
+- `tap-dev/js/tap-api.js` のADMIN CRUD各メソッドを、実行直前にSupabase Auth `getUser()` と `tap_check_admin` の両方を通す `adminRpc` 経由に変更。
+- DB側の各 `tap_admin_*` 関数にも `is_admin()` が残るため、UI/APIアダプターとDBの二重認可。DBチェックは最終権限判定として維持。
+- テストを追加：非adminはCRUD RPCに到達する前に拒否、複数操作のたびにユーザー・roleを再確認。
+- GitHub Actions run #6（48233849303）：success。ADMINゲート変更を含むテストスイートがNode.js 20で完了。
+- この変更はDEV用GitHubブランチのアダプターのみ。Supabase関数/権限/DBは変更していない。
+
+## 23. 2026-12-09 使用申請の通信断時リトライ問題を発見
+- 現行 `tap_private.request_use` は、同一request token hashの既存pending行を返す処理がなく、毎回INSERTする。
+- `use_requests_request_token_hash_key` はrequest_token_hashのglobal UNIQUE、`one_pending_request` はissued_benefit_idごとのpending UNIQUE。
+- よって、サーバーが申請をcommitした後にHTTP応答だけ失われ、同じtokenで再送するとUNIQUE違反になる可能性がある。顧客APIはtokenを保持するが、現DB関数のretry契約は冪等ではない。
+- 対応案 `tap-dev/proposals/2026-12-09-request-use-idempotency.sql` を作成。既存の同じtoken・同じissued benefit・有効pendingを返し、期限切れ/取消/確定済みtokenの再利用は拒否する設計。
+- SQLは提案のみ。Supabaseに適用していない。別DEVプロジェクトの合成データで同一token再送・異なるtoken競合・期限切れ・取消済み・別特典token再利用を検証するまで適用禁止。
+- confirm応答喪失後は同じconfirmを再送するとpendingがなく拒否されるため、顧客UIは `mine` でサーバー状態を再取得し、used状態なら確定済みと表示する必要がある。MY STORES統合時の必須仕様として記録。
