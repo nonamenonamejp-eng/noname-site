@@ -4,7 +4,7 @@ This folder is an isolated development workspace. It is not linked from the offi
 
 ## Contents
 - `js/tap-api.js`: thin browser-side adapter for the existing Supabase `tap-customer` Edge Function and authenticated ADMIN RPCs.
-- `tests/tap-api.test.mjs`: 20 mocked unit tests. No network requests, Supabase writes, credentials, or real tokens are used.
+- `tests/tap-api.test.mjs`: 23 mocked unit tests. No network requests, Supabase writes, credentials, or real tokens are used.
 - `.github/workflows/tap-dev-tests.yml`: Node.js 20 CI on changes to this DEV folder.
 - `package.json`: Node.js test runner configuration.
 
