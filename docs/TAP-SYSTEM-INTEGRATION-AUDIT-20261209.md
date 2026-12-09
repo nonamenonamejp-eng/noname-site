@@ -166,3 +166,13 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - ただし現在の作業コンテナ、会話添付、Library、Project files、接続済みGitHub 2リポジトリを検索した範囲では、当該HTMLの実ファイル・バイト列・保存場所を回収できていない。Ver.0.5しか代替ファイルとして取得できず、これは使用しない。
 - MY STORESについて、秘書室マスターはVer.0.2のAndroid 12/12ローカル検証を記録。別の直近会話要約ではv04.3が開発基準とされているが、正式な作成・承認記録、正確なファイル名、添付ID、保存場所、ソース本文は検索で回収できなかった。Ver.0.2やgeneric index.htmlは代替として使用しない。
 - よって、画面統合は引き続きブロック。これは単なるGitHub接続不足ではなく、画面正本の実ファイルが現作業領域で回収不能という問題。DB/API側の独立開発・テストは継続可能。
+
+
+## 19. 2026-12-09 Supabase security issue再確認
+- Supabase `get_issues(type=all,severity=warning)` はsecurity/performance/health各check complete。warningはSECURITY DEFINER関数のEXECUTE権限とAuth漏えいパスワード保護OFF。
+- public schemaの `tap_admin_*` は15件。15/15件がSECURITY DEFINERで、15/15件の関数定義に `is_admin()` を含むことをSQL catalogで確認。authenticatedにEXECUTE権限があること自体は、関数内admin membership checkとセットの設計。ただし実JWTで非admin拒否を試験するまでは実証完了としない。
+- `public.rls_auto_enable()` はSECURITY DEFINER、search_path=pg_catalog、RETURNS event_trigger。enabled event trigger `ensure_rls`（ddl_command_end）の実行関数。linterはanon/authenticated EXECUTEを警告。通常のREST RPCとして呼び出せるか未確認。event trigger動作を壊す可能性があるため、ACLは変更しない。
+- Auth leaked password protectionがOFF。管理者がpassword loginを使う場合は有効化を推奨するが、Auth設定変更は未実施。
+- 詳細を `tap-dev/SECURITY-LINTER-REVIEW.md` に記録。
+- この監査中、Supabase DB/Edge Functions/Auth、Cloudflare、DNS、GAS、本番カードは未変更。
+- GitHub mainは `4a2ce7835baf4ea070c7d242db0c430e1d95c9be`。開発ブランチは公式サイト側変更1 commit分behind。compare結果の開発ブランチ差分は `docs/` と `tap-dev/` のみで、公式サイト6ページ、`site-common.css`、`tap/`、`tap.html` には差分なし。mainへのmerge/PRは未実施。
