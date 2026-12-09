@@ -185,3 +185,13 @@ Supabase `tap-dev` はACTIVE。ADMIN用 `tap-admin`、顧客用 `tap-customer` E
 - GitHub Actions run #2（48209770462）：success。Node.js 20環境で `npm test` 完了。ローカルV8でのモック確認に加え、GitHub-hosted runner上でテストスイートが実行できることを確認。
 - これはmock単体テストの成功であり、実Supabaseへの接続、実アカウント権限、NFC、ブラウザ・端末、同時アクセス、負荷試験を通過した意味ではない。
 - GitHub Actions workflowは開発ブランチにのみ追加。mainへのmerge/PR、GitHub Pages公開、本番反映なし。
+
+
+## 21. 2026-12-09 Edge Function契約照合と追加テスト
+- 現行Supabase `tap-customer` v2 / `tap-admin` v4 のソースを再取得し、アダプターのaction名・JSONキー・公開ヘッダー・UUID/token/card形式を照合。
+- Customer adapterの `store/list/mine/acquire/request/cancel/confirm` はEdge Functionのswitch/action名と一致。request/cancel/confirmでholder/request tokenを送る構造、confirmでapproval tokenを送る構造も一致。
+- Edge Functionは生tokenをSHA-256 hash化してRPCへ渡し、DBに生tokenを渡さない構造を確認。adapterはapproval tokenを保存しない。
+- 追加テスト3件：requestのHTTP 500でpending token保持、cancel失敗時にpending保持、confirm失敗時にpending保持。
+- GitHub Actions run #3（48209964056）：success。Node.js 20で全20テスト成功。
+- run #1（48209600113）success、run #2（48209770462）success、run #3（48209964056）success。
+- ここまでの20件はmock単体テスト。実Edge Functionへの実HTTPアクセス、実JWT、実Supabase DB、端末/NFC、競合負荷試験は未実施。
