@@ -201,6 +201,7 @@ test("admin adapter requires authenticated user and admin RPC before use", async
   await api.createStore("Shop", "CARD_01", "https://example.com/");
   assert.deepEqual(calls, [
     { name: "tap_check_admin", args: {} },
+    { name: "tap_check_admin", args: {} },
     {
       name: "tap_admin_create_store",
       args: {
@@ -378,4 +379,40 @@ test("failed confirmation retains pending token for retry/status check", async (
   });
   await assert.rejects(() => api.confirmUse(APPROVAL), /Operation failed/);
   assert.notEqual(storage.getItem("tap_pending_use_v1"), null);
+});
+
+
+test("ADMIN CRUD is blocked before RPC when role check fails", async () => {
+  const calls = [];
+  const api = createTapAdminApi({
+    auth: { getUser: async () => ({ data: { user: { id: "ordinary-user" } }, error: null }) },
+    rpc: async (name, args) => {
+      calls.push({ name, args });
+      return { data: false, error: null };
+    },
+  });
+  await assert.rejects(() => api.listStores(), /Admin permission required/);
+  assert.deepEqual(calls, [{ name: "tap_check_admin", args: {} }]);
+});
+
+test("each ADMIN CRUD call rechecks current authenticated user", async () => {
+  let userReads = 0;
+  const rpcCalls = [];
+  const api = createTapAdminApi({
+    auth: { getUser: async () => {
+      userReads++;
+      return { data: { user: { id: "admin-user" } }, error: null };
+    } },
+    rpc: async (name, args) => {
+      rpcCalls.push({ name, args });
+      return { data: name === "tap_check_admin" ? true : [], error: null };
+    },
+  });
+  await api.listStores();
+  await api.listStores();
+  assert.equal(userReads, 2);
+  assert.deepEqual(rpcCalls.map((call) => call.name), [
+    "tap_check_admin", "tap_admin_list_stores",
+    "tap_check_admin", "tap_admin_list_stores",
+  ]);
 });
