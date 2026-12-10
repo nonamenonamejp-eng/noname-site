@@ -506,3 +506,6 @@ em,i,cite,dfn,var,address{font-style:normal!important}
 @media (max-width:760px){
   .page-sec p,.page-dark p,.page-sec li,.price-note,.sim-note,.page-sec dd{text-wrap:balance}
 }
+
+/* 所在地：PC・タブレットは「〒」「住所」の2行。携帯は幅に応じて文節で折り返す */
+@media (min-width:761px){ .rows dd.addr{white-space:nowrap;letter-spacing:.03em} }
