@@ -6,6 +6,7 @@
   var F = /[?&]closed=1/.test(Q) ? 1 : /[?&]closed=0/.test(Q) ? 0 : -1;
   var H = document.documentElement, off = 0, state = false, timer = 0;
   var inTap = /\/tap\//.test(location.pathname);
+  var scriptURL = document.currentScript.src;
   var page = (location.pathname.split('/').pop() || 'index.html');
   var LOCK = inTap && /^(personal|business|order|order-personal|order-business)\.html$/.test(page);
 
@@ -17,11 +18,14 @@
     '.tap-locked .site-content a:not(.tap-keep),.tap-locked .site-content button,.tap-locked .site-content input,.tap-locked .site-content select,.tap-locked .site-content textarea{pointer-events:none!important}',
     '#tap-stamp{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9990}',
     '#tap-stamp svg{width:min(var(--sw,90vw),880px);height:auto;transform:rotate(-9deg);mix-blend-mode:multiply;opacity:.93;overflow:visible}',
+    '#tap-stamp .shipping-stamp{width:min(var(--sw,90vw),880px);height:auto;opacity:.93}',
+    '#tap-stamp.go .shipping-stamp,.tap-shipping-inline{animation:tapShippingStamp .5s cubic-bezier(.2,.9,.25,1) both}',
+    '@keyframes tapShippingStamp{0%{transform:scale(3.6);opacity:0}45%{opacity:.95}62%{transform:scale(.93);opacity:.93}78%{transform:scale(1.025)}100%{transform:scale(1);opacity:.93}}',
     '#tap-stamp.go svg{animation:tapStamp .5s cubic-bezier(.2,.9,.25,1) both}',
     '@keyframes tapStamp{0%{transform:rotate(-9deg) scale(3.6);opacity:0}45%{opacity:.95}62%{transform:rotate(-9deg) scale(.93);opacity:.93}78%{transform:rotate(-9deg) scale(1.025)}100%{transform:rotate(-9deg) scale(1);opacity:.93}}',
     '.tap-bang .site-content,.tap-bang nav{animation:tapBang .26s linear .27s both}',
     '@keyframes tapBang{0%{transform:translate(0,0)}20%{transform:translate(-5px,4px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}',
-    '@media(prefers-reduced-motion:reduce){#tap-stamp.go svg,.tap-bang .site-content,.tap-bang nav{animation:none}}'
+    '@media(prefers-reduced-motion:reduce){#tap-stamp.go svg,#tap-stamp.go .shipping-stamp,.tap-shipping-inline,.tap-bang .site-content,.tap-bang nav{animation:none}}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -109,7 +113,13 @@
     var nav = document.querySelector('nav.site-nav'), left = 0, top = 0;
     if (nav) { var r = nav.getBoundingClientRect(); if (r.height > window.innerHeight * 0.6 && r.width < window.innerWidth * 0.5) left = Math.round(r.right); }
     var hd = document.querySelector('.site-content header');
-    if (hd) { top = Math.max(0, Math.round(hd.getBoundingClientRect().bottom)); }
+    if (hd) {
+      var bottom = Math.round(hd.getBoundingClientRect().bottom);
+      top = Math.max(0, bottom);
+      if (page === 'order.html' && d.querySelector('.shipping-stamp')) {
+        d.style.visibility = bottom > 0 ? '' : 'hidden';
+      }
+    }
     if (top > window.innerHeight * 0.6) top = 0;
     d.style.left = left + 'px'; d.style.top = top + 'px';
     var aw = window.innerWidth - left, ah = window.innerHeight - top;
@@ -130,6 +140,24 @@
       if (!c) { lockEls(false); document.body.classList.remove('tap-bang'); return; }
       lockEls(true);
       var d = document.createElement('div'); d.id = 'tap-stamp'; d.innerHTML = STAMP;
+      var shipping = page === 'personal.html' || page === 'order.html';
+      if (shipping) {
+        d.textContent = '';
+        var img = document.createElement('img');
+        img.className = 'shipping-stamp';
+        img.alt = '2026.12.15 NOW SHIPPING プレオーダー分 発送開始';
+        img.onload = function () {
+          if (!d.isConnected) return;
+          d.replaceChildren(img);
+          placeStamp();
+          if (anim) return;
+          d.classList.add('go');
+          document.body.classList.add('tap-bang');
+          setTimeout(function () { document.body.classList.remove('tap-bang'); }, 900);
+        };
+        img.onerror = function () { d.innerHTML = STAMP; };
+        img.src = new URL('stamp-now-shipping.webp', scriptURL).href;
+      }
       document.body.appendChild(d); placeStamp();
       if (anim) {
         d.className = 'go'; document.body.classList.add('tap-bang');
