@@ -140,7 +140,7 @@
       if (!c) { lockEls(false); document.body.classList.remove('tap-bang'); return; }
       lockEls(true);
       var d = document.createElement('div'); d.id = 'tap-stamp'; d.innerHTML = STAMP;
-      var shipping = page === 'personal.html' || page === 'order.html';
+      var shipping = /^(personal|business|order)\.html$/.test(page);
       if (shipping) {
         d.textContent = '';
         var img = document.createElement('img');
