@@ -521,6 +521,28 @@ h2{overflow-wrap:normal;word-break:auto-phrase;text-wrap:balance}
   </section>
 
 <script>
+/* 12/24 0:00〜12/25 24:00(日本時間)だけ限定TOPに切り替える。期間外は何もしない。 */
+(() => {
+  const now = Date.now();
+  if (now < Date.parse('2026-12-24T00:00:00+09:00') || now >= Date.parse('2026-12-26T00:00:00+09:00')) return;
+  window.nnXmasOn = true;
+  document.body.classList.add('xmas', 'xmas-top');
+  document.querySelector('.tagline').textContent = 'MERRY CHRISTMAS';
+  // 読み込み中に通常TOPが一瞬見えないよう、初回だけ先に暗くする。読み込めなければ通常表示に戻す。
+  let first = !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { first = first && sessionStorage.getItem('nn-xmas') === null; } catch {}
+  const style = document.createElement('style');
+  style.textContent = '.xmas-wait .hero,.xmas-wait .header{background:#000}.xmas-wait :is(.header-inner,.hero-index,#hero-title,.tagline,.hero-line,.hero-message,.hero-sub){opacity:0}';
+  document.head.append(style);
+  const show = () => { if (!window.nnXmas) document.body.classList.remove('xmas-wait'); };
+  if (first) { document.body.classList.add('xmas-wait'); setTimeout(show, 4000); }
+  const script = document.createElement('script');
+  script.onerror = show;
+  script.src = 'assets/xmas-2026.js';
+  document.body.append(script);
+})();
+</script>
+<script>
 const hero = document.querySelector('.hero');
 const logo = document.querySelector('#hero-title img');
 const stage = document.querySelector('#chaos-stage');
@@ -801,8 +823,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) finis
 window.addEventListener('scroll', () => {
   if (running && hero.getBoundingClientRect().bottom < innerHeight*.57) finish();
 }, {passive:true});
-if (logo.complete) play();
-else logo.addEventListener('load',play,{once:true});
+if (!window.nnXmasOn) {
+  if (logo.complete) play();
+  else logo.addEventListener('load',play,{once:true});
+}
 </script>
 <style>@font-face{font-family:"Noto Sans JP";src:url("assets/font-notosansjp-400.woff") format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Noto Sans JP";src:url("assets/font-notosansjp-700.woff") format("woff");font-weight:700;font-display:swap}
