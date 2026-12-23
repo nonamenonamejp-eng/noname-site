@@ -18,6 +18,11 @@ body{margin:0;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-
 .logo{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .logo img{display:block;width:100%;height:auto}
 .tagline{margin:18px 0 0;font-weight:700;font-size:10px;line-height:1.4;letter-spacing:.32em;text-indent:.32em;white-space:nowrap}
+.sns{display:flex;gap:10px;margin:16px 0 -12px}
+.sns a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:inherit;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sns a:active{background:var(--ink);color:#fff}
+@media(hover:hover){.sns a:hover{background:var(--ink);color:#fff}}
+.sns svg{display:block;width:22px;height:22px;fill:currentColor}
 .kicker{margin:0 0 10px;font-weight:700;font-size:10px;line-height:1;letter-spacing:.2em}
 .links{list-style:none;margin:0;padding:0;counter-reset:n}
 .links li{position:relative;counter-increment:n}
@@ -37,15 +42,16 @@ body{margin:0;background:#fff;color:var(--ink);font-family:Arial,Helvetica,sans-
 .arrow path{stroke-width:1.4px;vector-effect:non-scaling-stroke}
 @media(max-width:359px){.num{width:26px}.en{font-size:15px;letter-spacing:.03em}.jp{font-size:10px;padding-right:10px}}
 @keyframes travel{50%{transform:translate(3px,-3px)}}
-.links a:focus-visible,.logo:focus-visible,.by:focus-visible{outline:2px solid #2268a4;outline-offset:-4px}
-footer{padding:30px 0 30px;display:flex;justify-content:center}
+.links a:focus-visible,.sns a:focus-visible,.logo:focus-visible,.by:focus-visible{outline:2px solid #2268a4;outline-offset:-4px}
+@media(max-height:620px){.identity{padding:20px 0 24px}}
+footer{padding:clamp(12px,3.4vh,30px) 0;display:flex;justify-content:center}
 .by{display:block;padding:8px}
 .by img{display:block;width:164px;height:auto}
 #stage{position:fixed;inset:0;width:100%;height:100%;z-index:9;display:none;touch-action:none}
 .run #stage{display:block}
 .run{overflow:hidden}
 /* 登場：反転の円が通りすぎた順に、線→文字 */
-.wait .tagline,.wait .kicker,.wait .by{opacity:0}
+.wait .tagline,.wait .sns a,.wait .kicker,.wait .by{opacity:0}
 .wait .logo{opacity:0}
 .wait .links a>*{opacity:0}
 .wait .links li::before,.wait .links li::after{transform:scaleX(0)}
@@ -53,6 +59,9 @@ footer{padding:30px 0 30px;display:flex;justify-content:center}
 .show .links li::before,.show .links li:last-child::after{animation:rule .6s var(--ease) var(--d,0s) both}
 .show .links a>.num,.show .links a>.en,.show .links a>.jp{animation:rise .5s var(--ease) calc(var(--d,0s) + .08s) both}
 .show .links a>.arrow{animation:fade .4s calc(var(--d,0s) + .2s) both,travel 1.2s ease-in-out calc(var(--d,0s) + .6s) infinite}
+.show .sns a{animation:pop .55s cubic-bezier(.2,1.5,.4,1) var(--d) both}
+.show .sns a+a{animation-delay:calc(var(--d) + .09s)}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-35deg)}}
 @keyframes fade{from{opacity:0}}
 @keyframes rule{from{transform:scaleX(0)}}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}}
@@ -64,7 +73,7 @@ footer{padding:30px 0 30px;display:flex;justify-content:center}
   var nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||(nav&&nav.type==='back_forward'))return;
   document.documentElement.classList.add('wait');
-  window.nnGuard=setTimeout(function(){document.documentElement.classList.remove('wait','run')},3000);
+  window.nnGuard=setTimeout(function(){document.documentElement.classList.remove('wait','run')},3400);
 })();
 </script>
 </head>
@@ -73,6 +82,10 @@ footer{padding:30px 0 30px;display:flex;justify-content:center}
   <div class="identity">
     <button class="logo" id="logo" type="button" aria-label="NO NAME™ 動きをもう一度見る"><img src="data:image/webp;base64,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" width="1107" height="178" alt="NO NAME™"></button>
     <p class="tagline" style="--d:.02s">UNBOUND, UNSTOPPABLE.</p>
+    <div class="sns" style="--d:.16s">
+      <a href="https://www.instagram.com/no_name__bz/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+      <a href="https://www.threads.com/@no_name__bz" aria-label="Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg></a>
+    </div>
   </div>
   <p class="kicker" style="--d:.08s">MULTI LINK</p>
   <!-- data-url を空にすると、そのボタンは消えて番号も自動で詰まる -->
@@ -106,7 +119,7 @@ document.querySelectorAll('#links a').forEach(a=>{
 addEventListener('pageshow',e=>{ if(e.persisted) document.querySelectorAll('.on').forEach(a=>a.classList.remove('on')); });
 
 /* ---- 登場：サイトTOPと同じ切り方・同じ破片の動きを短くしたもの ---- */
-const T={black:300,in:200,mid:820,turn:1160,dock:1540,open:1680,end:2180};
+const T={black:500,in:450,mid:1070,turn:1410,dock:1790,open:1930,end:2430};
 const cuts=[
  [[0,0],[.32,0],[.22,.59],[0,.74]],[[.32,0],[.69,0],[.55,.47],[.22,.59]],[[.69,0],[1,0],[1,.36],[.55,.47]],
  [[0,.74],[.22,.59],[.31,1],[0,1]],[[.22,.59],[.55,.47],[.72,1],[.31,1]],[[.55,.47],[1,.36],[1,1],[.72,1]]];
@@ -140,7 +153,7 @@ function frame(now){
   g.fillStyle='#000'; g.beginPath(); g.arc(W/2,-20,far*1.05*both(at(t,0,T.black)),0,7); g.fill();
   g.strokeStyle='#fff';
   for(let i=0;i<3;i++){
-    const k=at(t,60+i*95,640+i*95); if(k<=0||k>=1) continue;
+    const k=at(t,60+i*150,960+i*150); if(k<=0||k>=1) continue;
     g.globalAlpha=1-k; g.lineWidth=9*(1-k)+1; g.beginPath(); g.arc(W/2,-20,far*.8*out(k),0,7); g.stroke();
   }
   g.globalAlpha=1;
