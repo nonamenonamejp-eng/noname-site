@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TAP カードウォール</title>
+<title>TAP KNOCK カードウォール</title>
 <style>
 html,body{margin:0;height:100%;background:#e9e9e9;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #fit{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:#e9e9e9;overflow:hidden;touch-action:n
 <div id="hint"><span id="hintt">カードの上でマウスを動かして、クリックで選ぶ</span></div></div></div>
 <script>
 const COLS=13,ROWS=46,CW=250,PITCH=13,PA=52,REST=6,HOVER=52;
-const FACES=['sample-c','sample-d','sample-e','sample-f','grad','green','pink','yellow','noname','tap','sunsa','white','black','check'];
+const FACES=['sample-c-knock','sample-d-knock','sample-e-knock','sample-f-knock','grad','green','pink','yellow','noname','tap-knock','sunsa','white','black','check'];
 const AFTER=(new URLSearchParams(location.search).get('after')==='1')||Date.now()>=new Date('2026-12-01T00:00:00+09:00').getTime();
 const BUY=['grad','green','pink','yellow','white','black'];
 const fit=document.getElementById('fit'),page=document.getElementById('page'),world=document.getElementById('world');
